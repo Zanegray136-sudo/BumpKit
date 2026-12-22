@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import Rack3D from "./Rack3D";
+import RackPatch2D from "./RackPatch2D";
 import {
   addPorts,
   cableOn,
@@ -40,6 +41,8 @@ export default function RackPatch({ r, commit, edit, flash, selRack, selItem, on
   const [pending, setPending] = useState<PortRef | null>(null);
   const [selCable, setSelCable] = useState("");
   const [spec, setSpec] = useState({ type: "xlr" as PortType, dir: "io" as PortDir, face: "rear" as "front" | "rear", count: 8, prefix: "" });
+  const [mode, setMode] = useState<"3d" | "2d">("3d");
+  const [face2d, setFace2d] = useState<"front" | "rear">("rear");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
@@ -98,7 +101,25 @@ export default function RackPatch({ r, commit, edit, flash, selRack, selItem, on
                 </button>
               </p>
             )}
-            <Rack3D
+            <div className="mb-2 flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="View">
+              {(["3d", "2d"] as const).map((m) => (
+                <button key={m} type="button" aria-pressed={mode === m} className={`rounded-md border px-2.5 py-1 ${mode === m ? "border-blue-500 bg-blue-500/20 text-blue-100" : "border-zinc-700 text-zinc-300 hover:bg-zinc-800"}`} onClick={() => setMode(m)}>
+                  {m === "3d" ? "3D" : "2D"}
+                </button>
+              ))}
+              {mode === "2d" && (
+                <>
+                  <span className="ml-2 text-zinc-500">Side</span>
+                  {(["front", "rear"] as const).map((f) => (
+                    <button key={f} type="button" aria-pressed={face2d === f} className={`rounded-md border px-2.5 py-1 ${face2d === f ? "border-blue-500 bg-blue-500/20 text-blue-100" : "border-zinc-700 text-zinc-300 hover:bg-zinc-800"}`} onClick={() => setFace2d(f)}>
+                      {f === "front" ? "Front" : "Back"}
+                    </button>
+                  ))}
+                </>
+              )}
+            </div>
+            {mode === "3d" ? (
+                          <Rack3D
               racks={r}
               selItem={selItem ? { rack: selRack, item: selItem } : null}
               selCable={selCable}
@@ -108,6 +129,23 @@ export default function RackPatch({ r, commit, edit, flash, selRack, selItem, on
               onPickCable={(id) => (setSelCable(id), setPending(null))}
               onPickNothing={() => (setPending(null), setSelCable(""))}
             />
+            ) : (
+              <div className="overflow-x-auto">
+                <RackPatch2D
+                  racks={r}
+                  face={face2d}
+                  selItem={selItem ? { rack: selRack, item: selItem } : null}
+                  selCable={selCable}
+                  pending={pending}
+                  onPickItem={(rack, it) => (onSelectItem(rack, it), setSelCable(""), setPending(null))}
+                  onPickPort={onPickPort}
+                  onJoin={(a, b) => (onSelectItem(a.rack, a.item), join(a, b))}
+                  onPickCable={(id) => (setSelCable(id), setPending(null))}
+                  onPickNothing={() => (setPending(null), setSelCable(""))}
+                />
+                <p className="mt-1.5 text-xs text-zinc-500">Drag from one connector to another to run a cable, or click one and then the other. From the back, the racks and connectors run the other way round, as they would if you walked behind them.</p>
+              </div>
+            )}
           </>
         )}
       </section>
