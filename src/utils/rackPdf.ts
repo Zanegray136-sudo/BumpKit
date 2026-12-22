@@ -1,3 +1,4 @@
+import { cableRows, cableSummary } from "./rackCables";
 import { itemsTopDown, rackKinds, rackSummary, rackTotals, type RackKind, type RackOptions, type Racks } from "./rack";
 
 const colour: Record<RackKind, [number, number, number]> = {
@@ -138,6 +139,11 @@ export async function downloadRackPdf(r: Racks, showName: string, fileBase: stri
         sum.map((s) => [s.name, s.brand, String(s.ru), String(s.qty), s.watts ? String(s.watts) : "", s.kg ? String(s.kg) : ""])
       );
     }
+  }
+  const cables = cableRows(r);
+  if (cables.length) {
+    table("Patch cables", [{ t: "Label", w: 18 }, { t: "Type", w: 30 }, { t: "From", w: 80 }, { t: "To", w: 80 }, { t: "Run m", w: 14, right: true }, { t: "Cable m", w: 16, right: true }], cables.map((c) => [c.label, c.type, c.from, c.to, String(c.run), String(c.length)]));
+    table("Cables to pack", [{ t: "Type", w: 50 }, { t: "Length m", w: 24, right: true }, { t: "Qty", w: 16, right: true }], cableSummary(r).map((c) => [c.type, String(c.length), String(c.qty)]));
   }
   doc.save(`${fileBase}-racks.pdf`);
 }

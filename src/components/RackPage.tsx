@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import LightingSidebar, { type LightingStep } from "./LightingSidebar";
 import RackElevation from "./RackElevation";
+import RackPatch from "./RackPatch";
 import { loadSaved } from "../utils/projectFile";
 import {
   addBlanks,
   addItem,
   addRack,
+  cableChecks,
   duplicateItem,
   duplicateRack,
   freeUnits,
@@ -32,8 +34,9 @@ import {
   type Racks,
 } from "../utils/rack";
 import { downloadRackPdf } from "../utils/rackPdf";
+import { cableCsv } from "../utils/rackCables";
 
-type Tab = "racks" | "build" | "power" | "exports";
+type Tab = "racks" | "build" | "patch" | "power" | "exports";
 const small = "!px-2.5 !py-1.5 text-sm";
 
 function download(text: string, name: string) {
@@ -106,7 +109,7 @@ export default function RackPage() {
 
   const checksFor = (k: (typeof r.racks)[number]) => rackChecks(k, opts);
   const allChecks: (RackCheck & { rackId: string })[] = useMemo(
-    () => r.racks.flatMap((k) => rackChecks(k, opts).map((c) => ({ ...c, rackId: k.id }))).sort((a, b) => ({ error: 0, warn: 1, info: 2 })[a.level] - ({ error: 0, warn: 1, info: 2 })[b.level]),
+    () => [...r.racks.flatMap((k) => rackChecks(k, opts).map((c) => ({ ...c, rackId: k.id }))), ...cableChecks(r).map((c) => ({ ...c, rackId: "" }))].sort((a, b) => ({ error: 0, warn: 1, info: 2 })[a.level] - ({ error: 0, warn: 1, info: 2 })[b.level]),
     [r, power], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const totalW = r.racks.reduce((a, k) => a + rackTotals(k, opts).watts, 0);
@@ -116,6 +119,7 @@ export default function RackPage() {
   const steps: LightingStep[] = [
     { id: "racks", label: "Racks", done: r.racks.length > 0 },
     { id: "build", label: "Build", done: hasItems, issue: allChecks.some((c) => c.level === "error") ? "error" : allChecks.some((c) => c.level === "warn") ? "warn" : undefined },
+    { id: "patch", label: "Patch cables (3D)", done: r.cables.length > 0, issue: cableChecks(r).some((c) => c.level === "error") ? "error" : cableChecks(r).length ? "warn" : undefined },
     { id: "power", label: "Power and weight", done: hasItems && r.racks.every((k) => rackTotals(k, opts).unknownPower === 0 && rackTotals(k, opts).unknownWeight === 0) },
     { id: "exports", label: "Exports", done: false },
   ];
@@ -390,6 +394,19 @@ export default function RackPage() {
     </div>
   );
 
+  const patchStep = (
+    <RackPatch
+      r={r}
+      commit={commit}
+      edit={edit}
+      flash={flash}
+      selRack={rack?.id ?? ""}
+      selItem={selId}
+      onSelectItem={(rid, iid) => (setActiveId(rid), setSelId(iid))}
+      checks={cableChecks(r)}
+    />
+  );
+
   const powerStep = (
     <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_16rem]">
       <section className="panel min-w-0 space-y-4 !p-3" aria-label="Power and weight">
@@ -484,6 +501,7 @@ export default function RackPage() {
       <p className="mb-3 text-sm text-zinc-400">Everything here is made from what is in your racks now. Nothing leaves your browser.</p>
       <ul className="space-y-2">
         {exportRow("PDF pack", "One page for each rack with a drawing to scale and the item list, then the power and weight table and a packing summary.", !hasItems, () => void downloadRackPdf(r, showName, base, opts))}
+        {exportRow("Cable list (CSV)", "Every patch cable with where it goes, its type and the length to cut or pack.", r.cables.length === 0, () => download(cableCsv(r), `${base}-rack-cables`))}
         {exportRow("Rack list (CSV)", "Every item in every rack from the top down, with its units, watts and weight.", !hasItems, () => download(rackCsv(r), `${base}-racks`))}
       </ul>
       <p className="mt-3 text-xs text-zinc-500">The Gear list page can add everything in your racks too: open it and use Add from racks.</p>
@@ -541,7 +559,7 @@ export default function RackPage() {
             )}
           </div>
         </header>
-        <main className="space-y-3 px-4 py-4 sm:px-6">{tab === "racks" ? racksStep : tab === "build" ? buildStep : tab === "power" ? powerStep : exportsStep}</main>
+        <main className="space-y-3 px-4 py-4 sm:px-6">{tab === "racks" ? racksStep : tab === "build" ? buildStep : tab === "patch" ? patchStep : tab === "power" ? powerStep : exportsStep}</main>
       </div>
     </div>
   );

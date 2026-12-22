@@ -13,9 +13,30 @@ export const rackKinds: { id: RackKind; label: string }[] = [
   { id: "other", label: "Other" },
 ];
 
+export type PortType = "xlr" | "ethernet" | "sdi" | "hdmi" | "displayport" | "fibre" | "dmx" | "speakon" | "powercon" | "iec" | "jack" | "usb" | "other";
+export const portTypes: { id: PortType; label: string; colour: string }[] = [
+  { id: "xlr", label: "XLR", colour: "#f59e0b" },
+  { id: "ethernet", label: "Ethernet / etherCON", colour: "#22c55e" },
+  { id: "sdi", label: "SDI / BNC", colour: "#38bdf8" },
+  { id: "hdmi", label: "HDMI", colour: "#a78bfa" },
+  { id: "displayport", label: "DisplayPort", colour: "#c084fc" },
+  { id: "fibre", label: "Fibre", colour: "#facc15" },
+  { id: "dmx", label: "DMX (5-pin)", colour: "#f472b6" },
+  { id: "speakon", label: "speakON", colour: "#fb7185" },
+  { id: "powercon", label: "powerCON", colour: "#60a5fa" },
+  { id: "iec", label: "IEC power", colour: "#94a3b8" },
+  { id: "jack", label: "Jack / TRS", colour: "#2dd4bf" },
+  { id: "usb", label: "USB", colour: "#fb923c" },
+  { id: "other", label: "Other", colour: "#e4e4e7" },
+];
+export type PortDir = "in" | "out" | "io";
+export type Port = { id: string; name: string; type: PortType; dir: PortDir; face: "front" | "rear" };
+export type PortRef = { rack: string; item: string; port: string };
+export type RackCable = { id: string; from: PortRef; to: PortRef; label: string };
+
 /** Something that can go in a rack. Watts and weight are left at 0 until someone fills them in from the maker's sheet. */
-export type RackDef = { name: string; brand: string; ru: number; watts: number; kg: number; kind: RackKind; note: string };
-export type RackItem = RackDef & { id: string; /** the lowest rack unit it fills, counted from the bottom (1 is the bottom) */ slot: number };
+export type RackDef = { name: string; brand: string; ru: number; watts: number; kg: number; kind: RackKind; note: string; /** connectors on the front or back, for patch cables */ ports?: Port[] };
+export type RackItem = RackDef & { ports: Port[]; id: string; /** the lowest rack unit it fills, counted from the bottom (1 is the bottom) */ slot: number };
 export type Rack = {
   id: string;
   name: string;
@@ -27,12 +48,12 @@ export type Rack = {
   maxKg: number;
   items: RackItem[];
 };
-export type Racks = { racks: Rack[]; /** gear the user has saved to reuse */ gear: RackDef[] };
+export type Racks = { racks: Rack[]; /** gear the user has saved to reuse */ gear: RackDef[]; cables: RackCable[] };
 
 export type RackCheck = { level: "error" | "warn" | "info"; text: string; ids: string[] };
 
 export const rackHeights = [4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 38, 42];
-export const emptyRacks = (): Racks => ({ racks: [], gear: [] });
+export const emptyRacks = (): Racks => ({ racks: [], gear: [], cables: [] });
 
 const num = (v: unknown, lo: number, hi: number, d = 0) => {
   const n = typeof v === "number" && Number.isFinite(v) ? v : d;
@@ -40,24 +61,34 @@ const num = (v: unknown, lo: number, hi: number, d = 0) => {
 };
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 const r1 = (n: number) => Math.round(n * 10) / 10;
+const typeOf = (v: unknown): PortType => (portTypes.some((t) => t.id === v) ? (v as PortType) : "other");
 const kindOf = (v: unknown): RackKind => (rackKinds.some((k) => k.id === v) ? (v as RackKind) : "other");
 
 let counter = 0;
 const uid = (p: string) => `${p}${Date.now().toString(36)}${(counter++).toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
-function cleanDef(raw: unknown): RackDef | null {
+type CleanDef = RackDef & { ports: Port[] };
+function cleanDef(raw: unknown): CleanDef | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   const name = str(o.name, 80).trim();
   if (!name) return null;
-  return { name, brand: str(o.brand, 40), ru: Math.round(num(o.ru, 1, 42, 1)), watts: Math.round(num(o.watts, 0, 20000, 0)), kg: r1(num(o.kg, 0, 500, 0)), kind: kindOf(o.kind), note: str(o.note, 200) };
+  const ports: Port[] = [];
+  if (Array.isArray(o.ports)) for (const p of o.ports.slice(0, 128)) {
+    if (!p || typeof p !== "object") continue;
+    const q = p as Record<string, unknown>;
+    let id = str(q.id, 40) || uid("p");
+    while (ports.some((x) => x.id === id)) id = uid("p");
+    ports.push({ id, name: str(q.name, 30), type: typeOf(q.type), dir: q.dir === "in" || q.dir === "out" ? q.dir : "io", face: q.face === "front" ? "front" : "rear" });
+  }
+  return { name, brand: str(o.brand, 40), ru: Math.round(num(o.ru, 1, 42, 1)), watts: Math.round(num(o.watts, 0, 20000, 0)), kg: r1(num(o.kg, 0, 500, 0)), kind: kindOf(o.kind), note: str(o.note, 200), ports };
 }
 
 /** Reads saved racks. Anything that does not fit in its rack is dropped, so a hand-edited file cannot overlap. */
 export function parseRacks(raw: unknown): Racks {
   const out = emptyRacks();
   if (!raw || typeof raw !== "object") return out;
-  const o = raw as { racks?: unknown; gear?: unknown };
+  const o = raw as { racks?: unknown; gear?: unknown; cables?: unknown };
   if (Array.isArray(o.gear)) for (const g of o.gear.slice(0, 300)) {
     const d = cleanDef(g);
     if (d) out.gear.push(d);
@@ -81,6 +112,22 @@ export function parseRacks(raw: unknown): Racks {
       rack.items.push({ ...d, id: iid, slot });
     }
     out.racks.push(rack);
+  }
+  if (Array.isArray(o.cables)) {
+    const ref = (v: unknown): PortRef | null => {
+      if (!v || typeof v !== "object") return null;
+      const q = v as Record<string, unknown>;
+      return { rack: str(q.rack, 40), item: str(q.item, 40), port: str(q.port, 40) };
+    };
+    for (const c of o.cables.slice(0, 2000)) {
+      if (!c || typeof c !== "object") continue;
+      const q = c as Record<string, unknown>;
+      const from = ref(q.from);
+      const to = ref(q.to);
+      if (!from || !to) continue;
+      out.cables.push({ id: str(q.id, 40) || uid("c"), from, to, label: str(q.label, 40) });
+    }
+    out.cables = pruneCables(out).cables;
   }
   return out;
 }
@@ -106,7 +153,7 @@ export function saveRacks(r: Racks) {
   }
 }
 
-export const isRacksEmpty = (r: Racks) => r.racks.length === 0 && r.gear.length === 0;
+export const isRacksEmpty = (r: Racks) => r.racks.length === 0 && r.gear.length === 0 && r.cables.length === 0;
 
 // ---------------------------------------------------------------- racks
 
@@ -131,7 +178,7 @@ export function patchRack(r: Racks, id: string, patch: Partial<Pick<Rack, "name"
   });
 }
 
-export const removeRack = (r: Racks, id: string): Racks => ({ ...r, racks: r.racks.filter((k) => k.id !== id) });
+export const removeRack = (r: Racks, id: string): Racks => pruneCables({ ...r, racks: r.racks.filter((k) => k.id !== id) });
 
 export function duplicateRack(r: Racks, id: string): { racks: Racks; id: string } {
   const src = r.racks.find((k) => k.id === id);
@@ -205,7 +252,7 @@ export function nudgeItem(r: Racks, rackId: string, id: string, dir: 1 | -1): Ra
   }));
 }
 
-export const removeItem = (r: Racks, rackId: string, ids: string[]): Racks => mapRack(r, rackId, (k) => ({ ...k, items: k.items.filter((i) => !ids.includes(i.id)) }));
+export const removeItem = (r: Racks, rackId: string, ids: string[]): Racks => pruneCables(mapRack(r, rackId, (k) => ({ ...k, items: k.items.filter((i) => !ids.includes(i.id)) })));
 
 export function duplicateItem(r: Racks, rackId: string, id: string): { racks: Racks; id: string } {
   const it = r.racks.find((k) => k.id === rackId)?.items.find((i) => i.id === id);
@@ -260,6 +307,93 @@ export function addBlanks(r: Racks, rackId: string): Racks {
     s += n;
   }
   return cur;
+}
+
+// ---------------------------------------------------------------- ports and cables
+
+export function findPort(r: Racks, ref: PortRef): { rack: Rack; item: RackItem; port: Port } | null {
+  const rack = r.racks.find((k) => k.id === ref.rack);
+  const item = rack?.items.find((i) => i.id === ref.item);
+  const port = item?.ports.find((p) => p.id === ref.port);
+  return rack && item && port ? { rack, item, port } : null;
+}
+
+const sameRef = (a: PortRef, b: PortRef) => a.rack === b.rack && a.item === b.item && a.port === b.port;
+export const cableOn = (r: Racks, ref: PortRef) => r.cables.find((c) => sameRef(c.from, ref) || sameRef(c.to, ref));
+
+/** Drops cables whose ends are gone. */
+export function pruneCables(r: Racks): Racks {
+  const keep = r.cables.filter((c) => findPort(r, c.from) && findPort(r, c.to));
+  return keep.length === r.cables.length ? r : { ...r, cables: keep };
+}
+
+export const compatible = (a: PortType, b: PortType) => a === b || a === "other" || b === "other";
+
+/** What the cable is: the type of its ends, or of the one that is not "other". */
+export function cableType(r: Racks, c: RackCable): PortType {
+  const a = findPort(r, c.from)?.port.type ?? "other";
+  const b = findPort(r, c.to)?.port.type ?? "other";
+  return a === "other" ? b : a;
+}
+
+export type PortSpec = { type: PortType; dir: PortDir; face: "front" | "rear"; count: number; prefix: string };
+
+/** Adds a run of numbered connectors to an item, counting on from any it already has with the same name. */
+export function addPorts(r: Racks, rackId: string, itemId: string, spec: PortSpec): Racks {
+  return mapRack(r, rackId, (k) => ({
+    ...k,
+    items: k.items.map((i) => {
+      if (i.id !== itemId) return i;
+      const prefix = spec.prefix.trim().slice(0, 20);
+      const have = i.ports.filter((p) => (prefix ? p.name.startsWith(`${prefix} `) : /^\d+$/.test(p.name))).length;
+      const n = Math.max(0, Math.min(128 - i.ports.length, Math.round(spec.count)));
+      const add: Port[] = Array.from({ length: n }, (_, x) => ({ id: uid("p"), name: `${prefix ? `${prefix} ` : ""}${have + x + 1}`, type: spec.type, dir: spec.dir, face: spec.face }));
+      return { ...i, ports: [...i.ports, ...add] };
+    }),
+  }));
+}
+
+export function patchPort(r: Racks, rackId: string, itemId: string, portId: string, patch: Partial<Pick<Port, "name" | "type" | "dir" | "face">>): Racks {
+  return mapRack(r, rackId, (k) => ({ ...k, items: k.items.map((i) => (i.id !== itemId ? i : { ...i, ports: i.ports.map((p) => (p.id === portId ? { ...p, ...patch, name: (patch.name ?? p.name).slice(0, 30), type: typeOf(patch.type ?? p.type) } : p)) })) }));
+}
+
+export const removePorts = (r: Racks, rackId: string, itemId: string, portIds: string[]): Racks =>
+  pruneCables(mapRack(r, rackId, (k) => ({ ...k, items: k.items.map((i) => (i.id !== itemId ? i : { ...i, ports: i.ports.filter((p) => !portIds.includes(p.id)) })) })));
+
+/** Joins two free connectors of the same type. `error` says why not when the id is empty. */
+export function connect(r: Racks, a: PortRef, b: PortRef): { racks: Racks; id: string; error: string } {
+  const pa = findPort(r, a);
+  const pb = findPort(r, b);
+  const fail = (error: string) => ({ racks: r, id: "", error });
+  if (!pa || !pb) return fail("One of those connectors is gone.");
+  if (sameRef(a, b)) return fail("A cable needs two different connectors.");
+  if (!compatible(pa.port.type, pb.port.type)) return fail(`${portTypes.find((t) => t.id === pa.port.type)?.label} will not join ${portTypes.find((t) => t.id === pb.port.type)?.label}.`);
+  if (cableOn(r, a) || cableOn(r, b)) return fail("One of those connectors already has a cable. Remove it first.");
+  const id = uid("c");
+  const label = `C${r.cables.length + 1}`;
+  return { id, error: "", racks: { ...r, cables: [...r.cables, { id, from: a, to: b, label }] } };
+}
+
+export const disconnect = (r: Racks, cableId: string): Racks => ({ ...r, cables: r.cables.filter((c) => c.id !== cableId) });
+export const patchCable = (r: Racks, cableId: string, label: string): Racks => ({ ...r, cables: r.cables.map((c) => (c.id === cableId ? { ...c, label: label.slice(0, 40) } : c)) });
+
+/** Numbers every cable C1, C2 and so on, in the order they were made. */
+export const renumberCables = (r: Racks): Racks => ({ ...r, cables: r.cables.map((c, n) => ({ ...c, label: `C${n + 1}` })) });
+
+export function cableChecks(r: Racks): RackCheck[] {
+  const out: RackCheck[] = [];
+  const name = (ref: PortRef) => {
+    const f = findPort(r, ref);
+    return f ? `${f.item.name || "Unnamed"} ${f.port.name || "port"}` : "?";
+  };
+  for (const c of r.cables) {
+    const a = findPort(r, c.from);
+    const b = findPort(r, c.to);
+    if (!a || !b) continue;
+    if (!compatible(a.port.type, b.port.type)) out.push({ level: "error", text: `${c.label || "A cable"} joins ${name(c.from)} to ${name(c.to)}, which are different connector types.`, ids: [a.item.id] });
+    else if (a.port.dir !== "io" && a.port.dir === b.port.dir) out.push({ level: "warn", text: `${c.label || "A cable"} joins two ${a.port.dir === "in" ? "inputs" : "outputs"}: ${name(c.from)} and ${name(c.to)}.`, ids: [a.item.id] });
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- totals and checks
@@ -361,7 +495,7 @@ export const rackLibrary: RackDef[] = [
   g("Power conditioner 1U", 1, "power"),
   g("Network switch 1U", 1, "network"),
   g("Network switch 2U", 2, "network"),
-  g("Patch panel 1U", 1, "network"),
+  { ...g("Patch panel 1U", 1, "network"), ports: Array.from({ length: 24 }, (_, n) => ({ id: `pp${n + 1}`, name: `${n + 1}`, type: "ethernet" as PortType, dir: "io" as PortDir, face: "front" as const })) },
   g("Router and firewall 1U", 1, "network"),
   g("Fibre media converter 1U", 1, "network"),
   g("Digital stage box 2U", 2, "audio"),

@@ -146,3 +146,118 @@ describe("rack building", () => {
     expect(show!.racks!.racks[0].items[0].name).toBe("Amp");
   });
 });
+
+import { addPorts, cableChecks, cableOn, cableType, connect, disconnect, findPort, patchPort, removePorts, renumberCables, type PortRef } from "../src/utils/rack";
+import { cableRoute, eyeOf, fitCamera, portWorld, projector, rackX, routeLength, suggestLength } from "../src/utils/rack3d";
+import { cableCsv, cableRows, cableSummary } from "../src/utils/rackCables";
+
+const twoBoxes = () => {
+  let a = addRack(emptyRacks(), "A", 12);
+  a = { ...a, racks: addItem(a.racks, a.id, def("Console", 2)).racks };
+  const ia = a.racks.racks[0].items[0].id;
+  const b = addRack(a.racks, "B", 12);
+  const withB = addItem(b.racks, b.id, def("Stage box", 2));
+  const r0 = withB.racks;
+  const r1 = addPorts(addPorts(r0, a.id, ia, { type: "xlr", dir: "out", face: "rear", count: 4, prefix: "Out" }), b.id, withB.id, { type: "xlr", dir: "in", face: "rear", count: 4, prefix: "In" });
+  const ref = (rid: string, iid: string, n: number): PortRef => ({ rack: rid, item: iid, port: findPortId(r1, rid, iid, n) });
+  return { r: r1, a: a.id, b: b.id, ia, ib: withB.id, ref };
+};
+const findPortId = (r: ReturnType<typeof emptyRacks>, rid: string, iid: string, n: number) => r.racks.find((k) => k.id === rid)!.items.find((i) => i.id === iid)!.ports[n].id;
+
+describe("ports and patch cables", () => {
+  it("adds numbered connectors and counts on from what is there", () => {
+    const { r, a, ia } = twoBoxes();
+    expect(r.racks[0].items[0].ports.map((p) => p.name).join()).toBe("Out 1,Out 2,Out 3,Out 4");
+    const more = addPorts(r, a, ia, { type: "xlr", dir: "out", face: "rear", count: 2, prefix: "Out" });
+    expect(more.racks[0].items[0].ports.map((p) => p.name).slice(4).join()).toBe("Out 5,Out 6");
+  });
+  it("connects free connectors of the same type and says why not otherwise", () => {
+    const { r, a, b, ia, ib, ref } = twoBoxes();
+    const ok = connect(r, ref(a, ia, 0), ref(b, ib, 0));
+    expect(ok.id === "").toBe(false);
+    expect(ok.racks.cables.length).toBe(1);
+    expect(cableType(ok.racks, ok.racks.cables[0])).toBe("xlr");
+    expect(connect(ok.racks, ref(a, ia, 0), ref(b, ib, 1)).error.includes("already")).toBe(true);
+    expect(connect(r, ref(a, ia, 0), ref(a, ia, 0)).id).toBe("");
+    const eth = patchPort(r, b, ib, ref(b, ib, 1).port, { type: "ethernet" });
+    expect(connect(eth, ref(a, ia, 1), ref(b, ib, 1)).error.includes("will not join")).toBe(true);
+    expect(cableOn(ok.racks, ref(b, ib, 0))!.id).toBe(ok.id);
+    expect(disconnect(ok.racks, ok.id).cables.length).toBe(0);
+  });
+  it("drops cables when their gear or connectors go", () => {
+    const { r, a, b, ia, ib, ref } = twoBoxes();
+    const c = connect(r, ref(a, ia, 0), ref(b, ib, 0)).racks;
+    expect(removePorts(c, b, ib, [ref(b, ib, 0).port]).cables.length).toBe(0);
+    expect(removeItem(c, a, [ia]).cables.length).toBe(0);
+    expect(removeRack(c, b).cables.length).toBe(0);
+    expect(parseRacks(JSON.parse(JSON.stringify(removeItem(c, a, [ia]) && c))).cables.length).toBe(1);
+    const broken = JSON.parse(JSON.stringify(c));
+    broken.racks[1].items = [];
+    expect(parseRacks(broken).cables.length).toBe(0);
+  });
+  it("flags mismatched types and two inputs or two outputs", () => {
+    const { r, a, b, ia, ib, ref } = twoBoxes();
+    const out2 = patchPort(r, b, ib, ref(b, ib, 0).port, { dir: "out" });
+    const c = connect(out2, ref(a, ia, 0), ref(b, ib, 0)).racks;
+    expect(cableChecks(c)[0].level).toBe("warn");
+    const eth = patchPort(c, b, ib, ref(b, ib, 0).port, { type: "ethernet" });
+    expect(cableChecks(eth)[0].level).toBe("error");
+    expect(cableChecks(connect(r, ref(a, ia, 1), ref(b, ib, 1)).racks).length).toBe(0);
+  });
+  it("renumbers cables in order", () => {
+    const { r, a, b, ia, ib, ref } = twoBoxes();
+    let c = connect(r, ref(a, ia, 0), ref(b, ib, 0)).racks;
+    c = connect(c, ref(a, ia, 1), ref(b, ib, 1)).racks;
+    expect(renumberCables({ ...c, cables: [c.cables[1], c.cables[0]] }).cables.map((x) => x.label).join()).toBe("C1,C2");
+  });
+  it("keeps cables and ports through save and load", () => {
+    const { r, a, b, ia, ib, ref } = twoBoxes();
+    const c = connect(r, ref(a, ia, 2), ref(b, ib, 3)).racks;
+    const back = parseRacks(JSON.parse(JSON.stringify(c)));
+    expect(back.cables.length).toBe(1);
+    expect(findPort(back, back.cables[0].from)!.port.name).toBe("Out 3");
+    expect(findPort(back, back.cables[0].to)!.port.name).toBe("In 4");
+  });
+});
+
+describe("3D scene and cable lengths", () => {
+  it("places connectors across the width of the gear and on the right face", () => {
+    const { r, a, ia, ref } = twoBoxes();
+    const p0 = portWorld(r, ref(a, ia, 0))!;
+    const p3 = portWorld(r, ref(a, ia, 3))!;
+    expect(p0.pos[0] < p3.pos[0]).toBe(true);
+    expect(Math.abs(p0.pos[0] + p3.pos[0] - 2 * rackX(r, a)) < 1e-9).toBe(true);
+    expect(p0.out[2]).toBe(-1);
+    expect(p0.pos[2] < 0.3).toBe(true);
+  });
+  it("sizes cables from the run with slack, up to a standard length", () => {
+    expect(suggestLength(0.1)).toBe(0.5);
+    expect(suggestLength(1)).toBe(1.5);
+    expect(suggestLength(4.4)).toBe(5.5 > 5 ? 7.5 : 5);
+    expect(suggestLength(4.2)).toBe(5);
+    expect(suggestLength(120)).toBe(140);
+  });
+  it("makes a longer cable between racks than inside one", () => {
+    const { r, a, b, ia, ib, ref } = twoBoxes();
+    const between = connect(r, ref(a, ia, 0), ref(b, ib, 0)).racks;
+    const rows = cableRows(between);
+    expect(rows[0].run > 0.9).toBe(true);
+    expect(rows[0].length >= rows[0].run).toBe(true);
+    expect(rows[0].from).toBe("A / Console / Out 1");
+    const route = cableRoute(between, between.cables[0])!;
+    expect(routeLength(route) >= Math.hypot(...[0, 1, 2].map((k) => portWorld(between, between.cables[0].from)!.pos[k] - portWorld(between, between.cables[0].to)!.pos[k]))).toBe(true);
+    expect(cableSummary(between)[0].qty).toBe(1);
+    expect(cableCsv(between).split("\r\n").length).toBe(2);
+  });
+  it("projects the look-at point to the middle of the screen and keeps depth order", () => {
+    const { r } = twoBoxes();
+    const cam = fitCamera(r, 1.5);
+    const pr = projector(cam, 900, 600);
+    const mid = pr.project(cam.target)!;
+    expect(Math.abs(mid.x - 450) < 1e-6 && Math.abs(mid.y - 300) < 1e-6).toBe(true);
+    const eye = eyeOf(cam);
+    const near = pr.project([eye[0] * 0.5 + cam.target[0] * 0.5, eye[1] * 0.5 + cam.target[1] * 0.5, eye[2] * 0.5 + cam.target[2] * 0.5])!;
+    expect(near.z < mid.z).toBe(true);
+    expect(pr.project([eye[0] * 2, eye[1] * 2, eye[2] * 2])).toBe(null);
+  });
+});
