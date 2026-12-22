@@ -4,12 +4,15 @@ type Props = {
   steps: LightingStep[];
   current: string;
   onSelect: (id: string) => void;
+  /** the name next to the logo, Lighting if left out */
+  title?: string;
+  label?: string;
 };
 
 /** The left-hand steps, laid out like the LED planner's. */
-export default function LightingSidebar({ steps, current, onSelect }: Props) {
+export default function LightingSidebar({ steps, current, onSelect, title = "Lighting", label = "Lighting steps" }: Props) {
   return (
-    <nav aria-label="Lighting steps" className="h-screen overflow-y-auto border-r border-zinc-800 bg-zinc-900">
+    <nav aria-label={label} className="h-screen overflow-y-auto border-r border-zinc-800 bg-zinc-900">
       <a href="#/hub" className="block px-4 pt-3 text-xs text-zinc-400 hover:text-zinc-100">
         ‹ Bumpkit home
       </a>
@@ -22,7 +25,7 @@ export default function LightingSidebar({ steps, current, onSelect }: Props) {
           <span className="rounded-full bg-amber-400" />
           <span className="rounded-full bg-amber-400/50" />
         </span>
-        <span className="font-semibold text-zinc-50">Lighting</span>
+        <span className="font-semibold text-zinc-50">{title}</span>
       </div>
       <ol className="py-3">
         {steps.map((s, i) => {

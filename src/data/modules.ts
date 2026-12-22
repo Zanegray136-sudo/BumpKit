@@ -1,6 +1,7 @@
 import { autoAddress, lightEnds, renumber, sortByDate, type Column, type Helper, type Row } from "../utils/tables";
 import { loadDiagram, kindLabel } from "../utils/signal";
 import { loadSaved } from "../utils/projectFile";
+import { loadRacks, rackSummary, type RackKind } from "../utils/rack";
 
 export type TableModule = {
   id: string;
@@ -43,6 +44,23 @@ export const tableModules: TableModule[] = [
             const cat = nd.kind === "screen" || nd.kind === "processor" ? "LED" : nd.kind === "other" ? "Other" : "Video";
             if (has(out, nd.label, cat)) continue;
             out.push({ id: `g${out.length}${Date.now().toString(36)}`, category: cat, name: nd.label, qty: String(counts.get(nd.label) ?? 1), supplier: "", notes: kindLabel(nd.kind), packed: "" });
+          }
+          return out;
+        },
+      },
+      {
+        label: "Add from racks",
+        title: "One row for each kind of item in your racks, with how many",
+        run: (rows) => {
+          const cat: Record<RackKind, string> = { audio: "Audio", video: "Video", network: "Other", power: "Power", lighting: "Lighting", panel: "Other", other: "Other" };
+          const kinds = new Map<string, RackKind>();
+          for (const k of loadRacks().racks) for (const i of k.items) kinds.set(`${i.brand}|${i.name}|${i.ru}`, i.kind);
+          const out = [...rows];
+          for (const s of rackSummary(loadRacks())) {
+            const category = cat[kinds.get(`${s.brand}|${s.name}|${s.ru}`) ?? "other"];
+            const name = `${s.brand} ${s.name}`.trim();
+            if (has(out, name, category)) continue;
+            out.push({ id: `k${out.length}${Date.now().toString(36)}`, category, name, qty: String(s.qty), supplier: "", notes: `${s.ru}U rack mount`, packed: "" });
           }
           return out;
         },
