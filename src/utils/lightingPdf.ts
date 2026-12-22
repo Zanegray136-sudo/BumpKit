@@ -1,4 +1,4 @@
-import { cableFor, cableRuns, circuitPlan, endAddress, legendOf, phasePlan, typeSummary, fmtAddress, hangList, onPosition, planOf, planPoints, positionOrder, positionTotals, sorted, totals, trussPlacement, usage, type Lighting, type PowerOptions } from "./lighting";
+import { rigging, cableFor, cableRuns, circuitPlan, endAddress, legendOf, phasePlan, typeSummary, fmtAddress, hangList, onPosition, planOf, planPoints, positionOrder, positionTotals, sorted, totals, trussPlacement, usage, type Lighting, type PowerOptions } from "./lighting";
 import { netOf, netRows, netHeader, netChecks } from "./lightingNet";
 
 /** A landscape PDF: the patch list by address, the universes, then power, weight and the hang list. */
@@ -250,6 +250,14 @@ export async function downloadLightingPdf(l: Lighting, showName: string, fileBas
       `Circuits (${volts} V, ${opts.breaker ?? 16} A at ${Math.round((opts.load ?? 0.8) * 100)}%). Phases: L1 ${cp.totals[0]} A, L2 ${cp.totals[1]} A, L3 ${cp.totals[2]} A`,
       [{ t: "Circuit", w: 16 }, { t: "Position", w: 40 }, { t: "Fixtures", w: 16, right: true }, { t: "Amps", w: 16, right: true }, { t: "Phase", w: 14 }, { t: "On it", w: 136 }],
       cp.rows.map((c) => [`C${c.circuit}`, c.position || "(no position)", String(c.fixtures.length), String(c.amps), `L${c.phase}`, c.fixtures.join(", ")])
+    );
+  }
+  const rig = rigging(l);
+  if (rig.length) {
+    table(
+      "Rigging points",
+      [{ t: "Truss", w: 40 }, { t: "Motors", w: 16, right: true }, { t: "Fixtures kg", w: 24, right: true }, { t: "Truss kg", w: 22, right: true }, { t: "Total kg", w: 22, right: true }, { t: "Per motor kg", w: 26, right: true }, { t: "Of rating", w: 20, right: true }],
+      rig.map((r) => [r.position, String(r.motors), String(r.fixturesKg), r.trussKg ? String(r.trussKg) : "", String(r.totalKg), r.motors ? String(r.perMotorKg) : "", r.pct ? `${r.pct}%` : ""])
     );
   }
   const runs = cableRuns(l);

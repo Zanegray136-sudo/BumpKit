@@ -36,7 +36,7 @@ export type LFixture = {
 };
 
 /** Where a truss sits on the stage plan. Metres from the stage's top left; rot is degrees; len is metres. */
-export type Placement = { x: number; y: number; rot: number; len: number; /** hang height in metres */ h: number; /** load limit in kg, 0 or missing for none */ maxKg?: number };
+export type Placement = { x: number; y: number; rot: number; len: number; /** hang height in metres */ h: number; /** load limit in kg, 0 or missing for none */ maxKg?: number; /** chain motors on the truss, 2 if missing, 0 for a truss on stands or the floor */ motors?: number; /** weight of the truss itself per metre, 0 or missing to leave it out */ kgPerM?: number; /** safe working load of one motor in kg, 0 or missing for none */ motorKg?: number };
 /** Things on the stage that are not lights: risers, screens, FOH and so on. Sizes in metres. */
 export type PlanObject = { id: string; kind: "riser" | "screen" | "foh" | "marker" | "box" | "distro" | "node" | "followspot"; name: string; x: number; y: number; w: number; d: number; rot: number };
 export type Plan = { w: number; d: number; trusses: Record<string, Placement>; objects?: PlanObject[] };
@@ -172,7 +172,7 @@ function parsePlan(raw: unknown): Plan | undefined {
     for (const [k, v] of Object.entries(o.trusses as Record<string, unknown>).slice(0, 200)) {
       if (!v || typeof v !== "object") continue;
       const p = v as Record<string, unknown>;
-      trusses[k.slice(0, 60)] = { x: num(p.x, -500, 500, 0), y: num(p.y, -500, 500, 0), rot: num(p.rot, -360, 360, 0), len: num(p.len, 0.5, 100, 4), h: num(p.h, 0, 100, 6), ...(num(p.maxKg, 0, 100000, 0) > 0 ? { maxKg: num(p.maxKg, 0, 100000, 0) } : {}) };
+      trusses[k.slice(0, 60)] = { x: num(p.x, -500, 500, 0), y: num(p.y, -500, 500, 0), rot: num(p.rot, -360, 360, 0), len: num(p.len, 0.5, 100, 4), h: num(p.h, 0, 100, 6), ...(num(p.maxKg, 0, 100000, 0) > 0 ? { maxKg: num(p.maxKg, 0, 100000, 0) } : {}), ...(p.motors !== undefined ? { motors: Math.round(num(p.motors, 0, 40, 2)) } : {}), ...(num(p.kgPerM, 0, 500, 0) > 0 ? { kgPerM: num(p.kgPerM, 0, 500, 0) } : {}), ...(num(p.motorKg, 0, 100000, 0) > 0 ? { motorKg: num(p.motorKg, 0, 100000, 0) } : {}) };
     }
   }
   const objects: PlanObject[] = [];
@@ -766,6 +766,9 @@ export function placeTruss(l: Lighting, name: string, patch: Partial<Placement>)
   next.len = Math.max(0.5, Math.min(100, r1(next.len)));
   next.h = Math.max(0, Math.min(100, r1(next.h)));
   if (next.maxKg !== undefined) next.maxKg = Math.max(0, Math.min(100000, Math.round(next.maxKg)));
+  if (next.motors !== undefined) next.motors = Math.max(0, Math.min(40, Math.round(next.motors)));
+  if (next.kgPerM !== undefined) next.kgPerM = Math.max(0, Math.min(500, Math.round(next.kgPerM * 10) / 10));
+  if (next.motorKg !== undefined) next.motorKg = Math.max(0, Math.min(100000, Math.round(next.motorKg)));
   next.rot = ((Math.round(next.rot) % 360) + 360) % 360;
   return { ...l, plan: { ...p, trusses: { ...p.trusses, [name]: next } } };
 }
@@ -977,7 +980,30 @@ export function loadChecks(l: Lighting): LightCheck[] {
     if (kg > max) out.push({ level: "error", text: `${name} carries ${kg} kg against a limit of ${max} kg.${note}`, ids: list.map((f) => f.id) });
     else if (kg > max * 0.8) out.push({ level: "warn", text: `${name} is at ${Math.round((kg / max) * 100)}% of its ${max} kg limit.${note}`, ids: list.map((f) => f.id) });
   }
+  for (const r of rigging(l)) {
+    if (!r.motorKg || r.motors === 0) continue;
+    if (r.perMotorKg > r.motorKg) out.push({ level: "error", text: `${r.position} puts ${r.perMotorKg} kg on each of ${r.motors} motors rated for ${r.motorKg} kg.`, ids: onPosition(l, r.position).map((f) => f.id) });
+    else if (r.perMotorKg > r.motorKg * 0.8) out.push({ level: "warn", text: `${r.position} loads each motor to ${r.pct}% of its ${r.motorKg} kg rating.`, ids: onPosition(l, r.position).map((f) => f.id) });
+  }
   return out;
+}
+
+export type RigRow = { position: string; len: number; motors: number; fixturesKg: number; trussKg: number; totalKg: number; /** load on each motor with the weight spread evenly, 0 if there are no motors */ perMotorKg: number; motorKg: number; pct: number; missing: number };
+
+/** Weight on each hanging point. The load is taken as spread evenly, so a truss with all its weight at one end needs a real calculation. */
+export function rigging(l: Lighting): RigRow[] {
+  return positionOrder(l).map((position) => {
+    const pl = trussPlacement(l, position);
+    const list = onPosition(l, position);
+    const r1 = (n: number) => Math.round(n * 10) / 10;
+    const fixturesKg = r1(list.reduce((a, f) => a + f.kg, 0));
+    const trussKg = r1(pl.len * (pl.kgPerM ?? 0));
+    const totalKg = r1(fixturesKg + trussKg);
+    const motors = pl.motors ?? 2;
+    const perMotorKg = motors > 0 ? r1(totalKg / motors) : 0;
+    const motorKg = pl.motorKg ?? 0;
+    return { position, len: pl.len, motors, fixturesKg, trussKg, totalKg, perMotorKg, motorKg, pct: motorKg > 0 && motors > 0 ? Math.round((perMotorKg / motorKg) * 100) : 0, missing: list.filter((f) => f.kg === 0).length };
+  });
 }
 
 export type Legend = { key: string; brand: string; model: string; count: number };

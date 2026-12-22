@@ -19,6 +19,7 @@ import {
   hangCsv,
   cableFor,
   cableRuns,
+  rigging,
   circuitPlan,
   phasePlan,
   typeSummary,
@@ -997,6 +998,42 @@ function Power({ l, power, setPower, opts }: { l: Lighting; power: { volts: numb
         <p className="mt-1 text-xs text-zinc-500">Fixtures are put on circuits in truss order, filling each breaker up to the load you chose. Fixtures with no power listed count as zero, so fill those in first.</p>
       </div>
       <div>
+        <h3 className="mb-1 text-sm font-medium text-zinc-100">Rigging points</h3>
+        {rigging(l).length === 0 ? (
+          <p className="text-xs text-zinc-500">Add trusses on the Trusses tab.</p>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border border-zinc-800">
+            <table className="w-full min-w-[34rem] text-sm">
+              <thead>
+                <tr className="border-b border-zinc-800 text-left text-xs text-zinc-400">
+                  <th className="px-3 py-2 font-medium">Truss</th>
+                  <th className="px-2 py-2 text-right font-medium">Motors</th>
+                  <th className="px-2 py-2 text-right font-medium">Fixtures kg</th>
+                  <th className="px-2 py-2 text-right font-medium">Truss kg</th>
+                  <th className="px-2 py-2 text-right font-medium">Total kg</th>
+                  <th className="px-2 py-2 text-right font-medium">Per motor kg</th>
+                  <th className="px-2 py-2 text-right font-medium">Of rating</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rigging(l).map((r) => (
+                  <tr key={r.position} className="border-b border-zinc-800/60 last:border-0">
+                    <td className="px-3 py-1.5 text-zinc-200">{r.position}</td>
+                    <td className="px-2 py-1.5 text-right tabular-nums">{r.motors}</td>
+                    <td className="px-2 py-1.5 text-right tabular-nums">{r.fixturesKg}</td>
+                    <td className="px-2 py-1.5 text-right tabular-nums">{r.trussKg || ""}</td>
+                    <td className="px-2 py-1.5 text-right tabular-nums">{r.totalKg}</td>
+                    <td className="px-2 py-1.5 text-right tabular-nums">{r.motors ? r.perMotorKg : ""}</td>
+                    <td className={`px-2 py-1.5 text-right tabular-nums ${r.pct > 100 ? "text-red-400" : r.pct > 80 ? "text-amber-300" : "text-zinc-400"}`}>{r.pct ? `${r.pct}%` : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="mt-1 text-xs text-zinc-500">Weight is shared evenly between the motors. Set the motor count, the rating and the truss weight per metre on the Trusses tab. Fixtures with no weight listed count as zero. This is a planning guide, not a rigging calculation.</p>
+      </div>
+      <div>
         <h3 className="mb-1 text-sm font-medium text-zinc-100">Cable runs</h3>
         {cableRuns(l).length === 0 ? (
           <p className="text-xs text-zinc-500">Add trusses on the Trusses tab.</p>
@@ -1239,6 +1276,20 @@ function Trusses({ l, auto, onChange, onPick }: { l: Lighting; auto: AutoMode; o
                 Limit
                 <input className="input !w-20 !py-0.5" type="number" min={0} placeholder="kg" aria-label={`${p} load limit in kg`} value={trussPlacement(l, p).maxKg || ""} onChange={(e) => onChange(placeTruss(l, p, { maxKg: Number(e.target.value) || 0 }))} />
                 kg
+              </label>
+              <label className="flex items-center gap-1 text-xs text-zinc-500">
+                Motors
+                <input className="input !w-14 !py-0.5" type="number" min={0} max={40} aria-label={`${p} number of motors`} value={trussPlacement(l, p).motors ?? 2} onChange={(e) => onChange(placeTruss(l, p, { motors: Number(e.target.value) || 0 }))} />
+              </label>
+              <label className="flex items-center gap-1 text-xs text-zinc-500">
+                Motor SWL
+                <input className="input !w-20 !py-0.5" type="number" min={0} placeholder="kg" aria-label={`${p} motor rating in kg`} value={trussPlacement(l, p).motorKg || ""} onChange={(e) => onChange(placeTruss(l, p, { motorKg: Number(e.target.value) || 0 }))} />
+                kg
+              </label>
+              <label className="flex items-center gap-1 text-xs text-zinc-500">
+                Truss
+                <input className="input !w-16 !py-0.5" type="number" min={0} step={0.5} placeholder="kg/m" aria-label={`${p} truss weight in kg per metre`} value={trussPlacement(l, p).kgPerM || ""} onChange={(e) => onChange(placeTruss(l, p, { kgPerM: Number(e.target.value) || 0 }))} />
+                kg/m
               </label>
               <span className="ml-auto flex gap-1">
                 <button type="button" className="btn !px-2 !py-0.5 text-xs" disabled={pi === 0} aria-label={`Move ${p} up`} onClick={() => onChange(movePosition(l, p, -1))}>

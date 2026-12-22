@@ -354,7 +354,7 @@ describe("heights, objects, colour and circuits", () => {
   });
 });
 
-import { applyLayout, autoLabel, closeGaps, duplicateTruss, legendOf, loadChecks, rigLayouts, swapFixtures } from "../src/utils/lighting";
+import { rigging, applyLayout, autoLabel, closeGaps, duplicateTruss, legendOf, loadChecks, rigLayouts, swapFixtures } from "../src/utils/lighting";
 describe("more lighting tools", () => {
   const def = { brand: "Robe", model: "Test", group: "Moving heads", modes: [{ name: "M", channels: 20 }], watts: 500, kg: 20 };
   it("duplicates and mirrors a truss without copying addresses", () => {
@@ -396,6 +396,25 @@ describe("more lighting tools", () => {
     expect(loadChecks(rig(5))[0].level).toBe("warn");
     expect(loadChecks(rig(3)).length).toBe(0);
     expect(loadChecks(addFixtures({ fixtures: [] }, def, 0, 1, "T")).length).toBe(0);
+  });
+  it("works out the weight on each motor and checks it against the rating", () => {
+    const base = addFixtures({ fixtures: [] }, def, 0, 4, "T");
+    const at = (patch: Parameters<typeof placeTruss>[2]) => placeTruss(base, "T", { len: 4, ...patch });
+    const r = rigging(at({ kgPerM: 10 }))[0];
+    expect(r.fixturesKg).toBe(80);
+    expect(r.trussKg).toBe(40);
+    expect(r.totalKg).toBe(120);
+    expect(r.motors).toBe(2);
+    expect(r.perMotorKg).toBe(60);
+    expect(loadChecks(at({ kgPerM: 10, motorKg: 100 })).length).toBe(0);
+    expect(loadChecks(at({ kgPerM: 10, motorKg: 70 }))[0].level).toBe("warn");
+    expect(loadChecks(at({ kgPerM: 10, motorKg: 50 }))[0].level).toBe("error");
+    expect(rigging(at({ motors: 0 }))[0].perMotorKg).toBe(0);
+    expect(loadChecks(at({ motors: 0, motorKg: 10 })).length).toBe(0);
+    const back = parseLighting(JSON.parse(JSON.stringify(at({ motors: 4, kgPerM: 12.5, motorKg: 500 }))));
+    expect(back.plan!.trusses.T.motors).toBe(4);
+    expect(back.plan!.trusses.T.kgPerM).toBe(12.5);
+    expect(back.plan!.trusses.T.motorKg).toBe(500);
   });
   it("lists fixture types and applies a layout", () => {
     let l = addFixtures(addFixtures({ fixtures: [] }, def, 0, 3), { ...def, model: "B" }, 0, 1);
