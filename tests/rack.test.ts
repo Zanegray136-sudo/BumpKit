@@ -312,3 +312,65 @@ describe("Barco E2 cards", () => {
     expect(d.note.includes("1 of 8 input cards")).toBe(true);
   });
 });
+
+describe("half-width gear", () => {
+  const half = (name: string, ru = 1): RackDef => ({ ...def(name, ru), half: true });
+  it("puts two half-width items side by side and a third above", () => {
+    let { r, id } = start();
+    r = addItem(r, id, half("A")).racks;
+    r = addItem(r, id, half("B")).racks;
+    r = addItem(r, id, half("C")).racks;
+    const it = r.racks[0].items;
+    expect(it.map((i) => `${i.slot}${i.side}`).join()).toBe("1L,1R,2L");
+    expect(freeUnits(r.racks[0])).toBe(12 - 1.5);
+  });
+  it("keeps full-width gear off a half-occupied unit", () => {
+    let { r, id } = start();
+    r = addItem(r, id, half("A")).racks;
+    expect(fits(r.racks[0], 1, 1)).toBe(false);
+    expect(fits(r.racks[0], 1, 1, "", "R")).toBe(true);
+    const full = addItem(r, id, def("Amp", 1));
+    expect(full.racks.racks[0].items.find((i) => i.name === "Amp")?.slot).toBe(2);
+  });
+  it("moves across to the free half and refuses the taken one", () => {
+    let { r, id } = start();
+    const a = addItem(r, id, half("A"));
+    const b = addItem(a.racks, id, half("B"));
+    r = moveItem(b.racks, id, b.id, 1, "L");
+    expect(r).toBe(b.racks);
+    const c = moveItem(b.racks, id, b.id, 3, "L");
+    const mv = c.racks[0].items.find((i) => i.id === b.id)!;
+    expect(mv.slot).toBe(3);
+    expect(mv.side).toBe("L");
+  });
+  it("switching an item between full and half width follows the same overlap rules", () => {
+    let { r, id } = start();
+    const a = addItem(r, id, half("A"));
+    const b = addItem(a.racks, id, def("Amp", 1, 0, 0));
+    const wide = patchItem(b.racks, id, a.id, { half: false });
+    expect(wide.racks[0].items.find((i) => i.id === a.id)?.half).toBe(undefined);
+    const clash = addItem(a.racks, id, half("B"), 1, "R");
+    const bad = patchItem(clash.racks, id, clash.id, { half: false });
+    expect(bad.racks[0].items.find((i) => i.id === clash.id)?.half).toBe(true);
+  });
+  it("packs and fills with half-width blanks, and survives saving", () => {
+    let { r, id } = start();
+    r = addItem(r, id, half("A", 2)).racks;
+    r = addItem(r, id, def("Amp", 1)).racks;
+    const blanked = addBlanks(r, id);
+    expect(freeUnits(blanked.racks[0])).toBe(0);
+    const packed = packRack(r, id).racks[0];
+    expect(packed.items.map((i) => `${i.name}${i.slot}`).join()).toBe("A1,Amp3");
+    const back = parseRacks(JSON.parse(JSON.stringify(blanked)));
+    expect(back.racks[0].items.length).toBe(blanked.racks[0].items.length);
+    expect(back.racks[0].items.find((i) => i.name === "A")?.side).toBe("L");
+  });
+  it("duplicates beside the original and the library lists half-width gear", () => {
+    let { r, id } = start();
+    const a = addItem(r, id, half("A"));
+    const d = duplicateItem(a.racks, id, a.id);
+    expect(d.racks.racks[0].items.map((i) => `${i.slot}${i.side}`).join()).toBe("1L,1R");
+    expect(rackGear.filter((g) => g.half).length >= 5).toBe(true);
+    expect(rackLibrary.some((g) => g.half)).toBe(true);
+  });
+});

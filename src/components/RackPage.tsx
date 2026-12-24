@@ -298,10 +298,10 @@ export default function RackPage() {
           rack={rack}
           selId={selId}
           onSelect={setSelId}
-          onMove={(id, slot) => commit(moveItem(r, rack.id, id, slot))}
+          onMove={(id, slot, side) => commit(moveItem(r, rack.id, id, slot, side))}
           onNudge={(id, dir) => commit(nudgeItem(r, rack.id, id, dir))}
         />
-        <p className="mt-2 text-center text-xs text-zinc-500">Drag gear up or down. With an item selected, the up and down arrow keys move it one unit. Unit 1 is the bottom.</p>
+        <p className="mt-2 text-center text-xs text-zinc-500">Drag gear up or down, or across to the other half for half-width gear. With an item selected, the up and down arrow keys move it one unit. Unit 1 is the bottom.</p>
       </section>
       <div className="space-y-3 lg:col-span-2 xl:col-span-1">
         <div className="panel !p-3">
@@ -324,6 +324,14 @@ export default function RackPage() {
                 <label className="text-xs text-zinc-400">
                   Bottom unit
                   <input className="input mt-0.5 w-full" type="number" min={1} max={rack.ru} value={sel.slot} onChange={(e) => edit(patchItem(r, rack.id, sel.id, { slot: Number(e.target.value) || 1 }), `is${sel.id}`)} />
+                </label>
+                <label className="text-xs text-zinc-400">
+                  Width
+                  <select className="input mt-0.5 w-full" value={sel.half ? (sel.side === "R" ? "R" : "L") : "F"} onChange={(e) => commit(e.target.value === "F" ? patchItem(r, rack.id, sel.id, { half: false }) : patchItem(r, rack.id, sel.id, { half: true, side: e.target.value as "L" | "R" }))}>
+                    <option value="F">Full width</option>
+                    <option value="L">Half, left</option>
+                    <option value="R">Half, right</option>
+                  </select>
                 </label>
                 <label className="text-xs text-zinc-400">
                   Watts
@@ -383,7 +391,7 @@ export default function RackPage() {
                 <li key={i.id}>
                   <button type="button" className="flex w-full justify-between gap-2 rounded px-1 py-0.5 text-left hover:bg-zinc-800" onClick={() => setSelId(i.id)}>
                     <span className="truncate text-zinc-200">{i.name || "Unnamed"}</span>
-                    <span className="shrink-0 text-zinc-500">{i.ru > 1 ? `${i.slot}-${i.slot + i.ru - 1}` : i.slot}</span>
+                    <span className="shrink-0 text-zinc-500">{i.ru > 1 ? `${i.slot}-${i.slot + i.ru - 1}` : i.slot}{i.half ? (i.side === "R" ? " R" : " L") : ""}</span>
                   </button>
                 </li>
               ))}
@@ -571,7 +579,7 @@ export default function RackPage() {
 function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd: (d: RackDef) => void; onSave: (d: RackDef) => void; onForget: (i: number) => void }) {
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<"all" | RackKind>("all");
-  const blank = { name: "", brand: "", ru: 1, watts: 0, kg: 0, kind: "other" as RackKind, note: "" };
+  const blank = { name: "", brand: "", ru: 1, watts: 0, kg: 0, kind: "other" as RackKind, note: "", half: false };
   const [f, setF] = useState(blank);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const match = (d: RackDef) => (kind === "all" || d.kind === kind) && words.every((w) => `${d.name} ${d.brand}`.toLowerCase().includes(w));
@@ -589,7 +597,7 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
     <li key={key} className="flex items-center gap-1">
       <button type="button" className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded px-1.5 py-1 text-left text-sm hover:bg-zinc-800" onClick={() => onAdd(d)} title={`Add ${d.name}`}>
         <span className="truncate text-zinc-200">{d.brand && !grouped ? `${d.brand} ${d.name}` : d.name}</span>
-        <span className="shrink-0 text-xs text-zinc-500">{d.ru}U</span>
+        <span className="shrink-0 text-xs text-zinc-500">{d.half ? "½ " : ""}{d.ru}U</span>
       </button>
       {d.source && (
         <a className="px-1 text-xs text-zinc-500 hover:text-zinc-100" href={d.source} target="_blank" rel="noreferrer" aria-label={`Maker's figures for ${d.name}`} title="Where these figures came from">
@@ -700,6 +708,10 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
               <input className="input mt-0.5 w-full" type="number" min={0} step={0.1} value={f.kg || ""} onChange={(e) => setF({ ...f, kg: Number(e.target.value) || 0 })} />
             </label>
           </div>
+          <label className="flex items-center gap-2 text-xs text-zinc-400">
+            <input type="checkbox" checked={f.half} onChange={(e) => setF({ ...f, half: e.target.checked })} />
+            Half-width (two fit side by side)
+          </label>
           <select className="input w-full" aria-label="Type" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as RackKind })}>
             {rackKinds.map((k) => (
               <option key={k.id} value={k.id}>

@@ -35,8 +35,11 @@ export type PortRef = { rack: string; item: string; port: string };
 export type RackCable = { id: string; from: PortRef; to: PortRef; label: string };
 
 /** Something that can go in a rack. Watts and weight are left at 0 until someone fills them in from the maker's sheet. */
-export type RackDef = { name: string; brand: string; ru: number; watts: number; kg: number; kind: RackKind; note: string; /** connectors on the front or back, for patch cables */ ports?: Port[]; /** where the figures came from, for gear in the built-in library */ source?: string };
-export type RackItem = RackDef & { ports: Port[]; id: string; /** the lowest rack unit it fills, counted from the bottom (1 is the bottom) */ slot: number };
+export type RackDef = { name: string; brand: string; ru: number; watts: number; kg: number; kind: RackKind; note: string; /** connectors on the front or back, for patch cables */ ports?: Port[]; /** where the figures came from, for gear in the built-in library */ source?: string; /** half the width of the rack, so two can sit side by side */ half?: boolean };
+export type RackItem = RackDef & { ports: Port[]; id: string; /** the lowest rack unit it fills, counted from the bottom (1 is the bottom) */ slot: number; /** which half of the rack a half-width item sits in */ side?: "L" | "R" };
+export type Side = "F" | "L" | "R";
+/** Full for ordinary gear, left or right for half-width gear. */
+export const sideOf = (i: { half?: boolean; side?: "L" | "R" }): Side => (i.half ? i.side ?? "L" : "F");
 export type Rack = {
   id: string;
   name: string;
@@ -82,7 +85,7 @@ function cleanDef(raw: unknown): CleanDef | null {
     ports.push({ id, name: str(q.name, 30), type: typeOf(q.type), dir: q.dir === "in" || q.dir === "out" ? q.dir : "io", face: q.face === "front" ? "front" : "rear" });
   }
   const source = str(o.source, 300);
-  return { name, brand: str(o.brand, 40), ru: Math.round(num(o.ru, 1, 42, 1)), watts: Math.round(num(o.watts, 0, 20000, 0)), kg: r1(num(o.kg, 0, 500, 0)), kind: kindOf(o.kind), note: str(o.note, 300), ports, ...(source ? { source } : {}) };
+  return { name, ...(o.half === true ? { half: true } : {}), brand: str(o.brand, 40), ru: Math.round(num(o.ru, 1, 42, 1)), watts: Math.round(num(o.watts, 0, 20000, 0)), kg: r1(num(o.kg, 0, 500, 0)), kind: kindOf(o.kind), note: str(o.note, 300), ports, ...(source ? { source } : {}) };
 }
 
 /** Reads saved racks. Anything that does not fit in its rack is dropped, so a hand-edited file cannot overlap. */
@@ -109,8 +112,9 @@ export function parseRacks(raw: unknown): Racks {
       const slot = Math.round(num((it as Record<string, unknown>).slot, 1, 60, 1));
       let iid = str((it as Record<string, unknown>).id, 40) || uid("i");
       while (rack.items.some((x) => x.id === iid)) iid = uid("i");
-      if (!fits(rack, slot, d.ru)) continue;
-      rack.items.push({ ...d, id: iid, slot });
+      const sd = (it as Record<string, unknown>).side === "R" ? "R" : "L";
+      if (!fits(rack, slot, d.ru, "", d.half ? sd : "F")) continue;
+      rack.items.push({ ...d, id: iid, slot, ...(d.half ? { side: sd as "L" | "R" } : {}) });
     }
     out.racks.push(rack);
   }
@@ -192,9 +196,27 @@ export function duplicateRack(r: Racks, id: string): { racks: Racks; id: string 
 // ---------------------------------------------------------------- items
 
 /** True when a block of `ru` units starting at `slot` is inside the rack and clear of other gear. */
-export function fits(k: Rack, slot: number, ru: number, ignoreId = ""): boolean {
+export function fits(k: Rack, slot: number, ru: number, ignoreId = "", side: Side = "F"): boolean {
   if (slot < 1 || ru < 1 || slot + ru - 1 > k.ru) return false;
-  return !k.items.some((i) => i.id !== ignoreId && i.slot <= slot + ru - 1 && slot <= i.slot + i.ru - 1);
+  return !k.items.some((i) => {
+    if (i.id === ignoreId) return false;
+    const o = sideOf(i);
+    const across = side === "F" || o === "F" || o === side;
+    return across && i.slot <= slot + ru - 1 && slot <= i.slot + i.ru - 1;
+  });
+}
+
+/** The lowest spot with room, trying the left half before the right for half-width gear. Null when there is none. */
+export function firstFreeSpot(k: Rack, ru: number, half = false): { slot: number; side: Side } | null {
+  for (let s = 1; s + ru - 1 <= k.ru; s++) {
+    if (!half) {
+      if (fits(k, s, ru)) return { slot: s, side: "F" };
+    } else {
+      if (fits(k, s, ru, "", "L")) return { slot: s, side: "L" };
+      if (fits(k, s, ru, "", "R")) return { slot: s, side: "R" };
+    }
+  }
+  return null;
 }
 
 /** The lowest slot with room for `ru` units, or 0 when there is none. */
@@ -203,21 +225,30 @@ export function firstFreeSlot(k: Rack, ru: number): number {
   return 0;
 }
 
-export const freeUnits = (k: Rack) => k.ru - k.items.reduce((a, i) => a + i.ru, 0);
+/** Open rack units. Half-width gear counts as half a unit per unit of height. */
+export const freeUnits = (k: Rack) => k.ru - k.items.reduce((a, i) => a + i.ru * (i.half ? 0.5 : 1), 0);
 
 /** Puts gear in a rack, at the slot asked for or the lowest gap that fits. The id is empty when there was no room. */
-export function addItem(r: Racks, rackId: string, def: RackDef, slot = 0): { racks: Racks; id: string } {
+export function addItem(r: Racks, rackId: string, def: RackDef, slot = 0, side?: "L" | "R"): { racks: Racks; id: string } {
   const k = r.racks.find((x) => x.id === rackId);
   const d = cleanDef(def);
   if (!k || !d) return { racks: r, id: "" };
-  const at = slot > 0 && fits(k, slot, d.ru) ? slot : firstFreeSlot(k, d.ru);
+  const half = d.half === true;
+  const tries: Side[] = half ? (side ? [side, side === "L" ? "R" : "L"] : ["L", "R"]) : ["F"];
+  let at: { slot: number; side: Side } | null = null;
+  if (slot > 0) {
+    const sd = tries.find((t) => fits(k, slot, d.ru, "", t));
+    if (sd) at = { slot, side: sd };
+  }
+  if (!at) at = firstFreeSpot(k, d.ru, half);
   if (!at) return { racks: r, id: "" };
   const id = uid("i");
-  return { id, racks: mapRack(r, rackId, (x) => ({ ...x, items: [...x.items, { ...d, id, slot: at }] })) };
+  const placed = at;
+  return { id, racks: mapRack(r, rackId, (x) => ({ ...x, items: [...x.items, { ...d, id, slot: placed.slot, ...(half ? { side: placed.side as "L" | "R" } : {}) }] })) };
 }
 
 /** Changes an item. A new height or slot that would overlap or run off the rack is ignored. */
-export function patchItem(r: Racks, rackId: string, id: string, patch: Partial<RackDef> & { slot?: number }): Racks {
+export function patchItem(r: Racks, rackId: string, id: string, patch: Partial<RackDef> & { slot?: number; side?: "L" | "R" }): Racks {
   return mapRack(r, rackId, (k) => {
     const cur = k.items.find((i) => i.id === id);
     if (!cur) return k;
@@ -225,16 +256,31 @@ export function patchItem(r: Racks, rackId: string, id: string, patch: Partial<R
     const d = cleanDef({ ...merged, name: merged.name.trim() ? merged.name : "x" });
     if (!d) return k;
     const slot = Math.round(patch.slot ?? cur.slot);
-    const ok = fits(k, slot, d.ru, id);
-    return { ...k, items: k.items.map((i) => (i.id === id ? { ...i, ...d, name: merged.name.slice(0, 80), ru: ok ? d.ru : cur.ru, slot: ok ? slot : cur.slot } : i)) };
+    const side: Side = d.half ? (patch as { side?: "L" | "R" }).side ?? cur.side ?? "L" : "F";
+    const ok = fits(k, slot, d.ru, id, side);
+    const keep = { ru: cur.ru, slot: cur.slot };
+    return {
+      ...k,
+      items: k.items.map((i) => {
+        if (i.id !== id) return i;
+        const { side: _drop, half: _h, ...rest } = { ...cur, ...d } as RackItem;
+        void _drop;
+        void _h;
+        const half = ok ? d.half === true : cur.half === true;
+        const sd = ok ? side : sideOf(cur);
+        return { ...rest, name: merged.name.slice(0, 80), ...(ok ? { ru: d.ru, slot } : keep), ...(half ? { half: true, side: sd as "L" | "R" } : {}) };
+      }),
+    };
   });
 }
 
-export const moveItem = (r: Racks, rackId: string, id: string, slot: number): Racks => {
+export const moveItem = (r: Racks, rackId: string, id: string, slot: number, side?: "L" | "R"): Racks => {
   const k = r.racks.find((x) => x.id === rackId);
   const it = k?.items.find((i) => i.id === id);
-  if (!k || !it || !fits(k, Math.round(slot), it.ru, id)) return r;
-  return mapRack(r, rackId, (x) => ({ ...x, items: x.items.map((i) => (i.id === id ? { ...i, slot: Math.round(slot) } : i)) }));
+  if (!k || !it) return r;
+  const to: Side = it.half ? side ?? sideOf(it) : "F";
+  if (!fits(k, Math.round(slot), it.ru, id, to)) return r;
+  return mapRack(r, rackId, (x) => ({ ...x, items: x.items.map((i) => (i.id === id ? { ...i, slot: Math.round(slot), ...(it.half ? { side: to as "L" | "R" } : {}) } : i)) }));
 };
 
 /** One unit up (dir 1) or down (dir -1). Gear that is touching the neighbour swaps places with it. */
@@ -242,8 +288,9 @@ export function nudgeItem(r: Racks, rackId: string, id: string, dir: 1 | -1): Ra
   const k = r.racks.find((x) => x.id === rackId);
   const it = k?.items.find((i) => i.id === id);
   if (!k || !it) return r;
-  if (fits(k, it.slot + dir, it.ru, id)) return moveItem(r, rackId, id, it.slot + dir);
-  const nb = k.items.find((i) => i.id !== id && (dir === 1 ? i.slot === it.slot + it.ru : i.slot + i.ru === it.slot));
+  if (fits(k, it.slot + dir, it.ru, id, sideOf(it))) return moveItem(r, rackId, id, it.slot + dir);
+  // Only gear in the same column swaps, so a swap cannot land on something beside it.
+  const nb = k.items.find((i) => i.id !== id && sideOf(i) === sideOf(it) && (dir === 1 ? i.slot === it.slot + it.ru : i.slot + i.ru === it.slot));
   if (!nb) return r;
   const low = dir === 1 ? it : nb;
   const high = dir === 1 ? nb : it;
@@ -258,54 +305,57 @@ export const removeItem = (r: Racks, rackId: string, ids: string[]): Racks => pr
 export function duplicateItem(r: Racks, rackId: string, id: string): { racks: Racks; id: string } {
   const it = r.racks.find((k) => k.id === rackId)?.items.find((i) => i.id === id);
   if (!it) return { racks: r, id: "" };
-  return addItem(r, rackId, it, it.slot + it.ru);
+  // Half-width gear goes beside the original when that half is free.
+  return it.half ? addItem(r, rackId, it, it.slot, sideOf(it) === "L" ? "R" : "L") : addItem(r, rackId, it, it.slot + it.ru);
+}
+
+/** Lowest free spot for each item in order, tracking how high the left and right halves of the rack are filled. */
+function stack(items: RackItem[]): RackItem[] {
+  let left = 1;
+  let right = 1;
+  return items.map((i) => {
+    const sd = sideOf(i);
+    const s = sd === "F" ? Math.max(left, right) : sd === "L" ? left : right;
+    if (sd !== "R") left = s + i.ru;
+    if (sd !== "L") right = s + i.ru;
+    return { ...i, slot: s };
+  });
 }
 
 /** Slides everything down so there are no gaps, keeping the order. */
 export function packRack(r: Racks, rackId: string): Racks {
-  return mapRack(r, rackId, (k) => {
-    let s = 1;
-    const items = [...k.items].sort((a, b) => a.slot - b.slot).map((i) => {
-      const n = { ...i, slot: s };
-      s += i.ru;
-      return n;
-    });
-    return { ...k, items };
-  });
+  return mapRack(r, rackId, (k) => ({ ...k, items: stack([...k.items].sort((a, b) => a.slot - b.slot)) }));
 }
 
 /** Stacks the gear from the bottom with the heaviest lowest. Gear with no weight listed goes above the rest. */
 export function heavyToBottom(r: Racks, rackId: string): Racks {
-  return mapRack(r, rackId, (k) => {
-    let s = 1;
-    const items = [...k.items].sort((a, b) => (b.kg || -1) - (a.kg || -1) || a.slot - b.slot).map((i) => {
-      const n = { ...i, slot: s };
-      s += i.ru;
-      return n;
-    });
-    return { ...k, items };
-  });
+  return mapRack(r, rackId, (k) => ({ ...k, items: stack([...k.items].sort((a, b) => (b.kg || -1) - (a.kg || -1) || a.slot - b.slot)) }));
 }
 
 export const itemsTopDown = (k: Rack) => [...k.items].sort((a, b) => b.slot - a.slot);
 
-/** Fills every open unit with blanking panels, using the tallest panel that fits each gap. */
+/** Fills every open unit with blanking panels, using the tallest panel that fits each gap. Half-width gaps get half-width panels. */
 export function addBlanks(r: Racks, rackId: string): Racks {
   let cur = r;
   const k = r.racks.find((x) => x.id === rackId);
   if (!k) return r;
+  const grab = (): Rack => cur.racks.find((x) => x.id === rackId)!;
   let s = 1;
   while (s <= k.ru) {
-    const live = cur.racks.find((x) => x.id === rackId)!;
-    if (!fits(live, s, 1)) {
-      const hit = live.items.find((i) => i.slot <= s && s <= i.slot + i.ru - 1);
-      s = hit ? hit.slot + hit.ru : s + 1;
+    if (fits(grab(), s, 1)) {
+      let n = 1;
+      while (n < 3 && s + n <= k.ru && fits(grab(), s, n + 1)) n++;
+      cur = addItem(cur, rackId, { name: `Blank panel ${n}U`, brand: "", ru: n, watts: 0, kg: 0, kind: "panel", note: "" }, s).racks;
+      s += n;
       continue;
     }
-    let n = 1;
-    while (n < 3 && s + n <= k.ru && fits(live, s, n + 1)) n++;
-    cur = addItem(cur, rackId, { name: `Blank panel ${n}U`, brand: "", ru: n, watts: 0, kg: 0, kind: "panel", note: "" }, s).racks;
-    s += n;
+    for (const sd of ["L", "R"] as const) {
+      if (!fits(grab(), s, 1, "", sd)) continue;
+      let n = 1;
+      while (n < 3 && s + n <= k.ru && fits(grab(), s, n + 1, "", sd)) n++;
+      cur = addItem(cur, rackId, { name: `Blank panel ${n}U half`, brand: "", ru: n, watts: 0, kg: 0, kind: "panel", note: "", half: true }, s, sd).racks;
+    }
+    s++;
   }
   return cur;
 }
@@ -434,7 +484,7 @@ export function rackChecks(k: Rack, o: RackOptions = {}): RackCheck[] {
   }
   const heavy = k.items.filter((i) => i.kg >= 15 && i.slot + i.ru - 1 > k.ru * (2 / 3));
   if (heavy.length) out.push({ level: "warn", text: `${heavy.map((i) => i.name).join(", ")} ${heavy.length === 1 ? "is" : "are"} heavy and in the top third of ${k.name}. Heavy gear sits lower so the case does not tip.`, ids: heavy.map((i) => i.id) });
-  const hot = k.items.filter((i) => i.watts >= 300 && fits(k, i.slot + i.ru, 1) && i.slot + i.ru <= k.ru);
+  const hot = k.items.filter((i) => i.watts >= 300 && fits(k, i.slot + i.ru, 1, "", sideOf(i)) && i.slot + i.ru <= k.ru);
   if (hot.length) out.push({ level: "info", text: `${hot.map((i) => i.name).join(", ")} ${hot.length === 1 ? "is" : "are"} drawing 300 W or more with an open unit above. That gap helps airflow.`, ids: hot.map((i) => i.id) });
   if (t.freeRu > 0 && k.items.length > 0) out.push({ level: "info", text: `${k.name} has ${t.freeRu} open unit${t.freeRu === 1 ? "" : "s"}. Blanking panels keep air moving through the gear and keep the case tidy.`, ids: [] });
   if (t.unknownPower) out.push({ level: "info", text: `${t.unknownPower} item${t.unknownPower === 1 ? " has" : "s have"} no power listed in ${k.name}, so the real draw is higher.`, ids: k.items.filter((i) => i.watts === 0 && i.kind !== "panel").map((i) => i.id) });
@@ -455,7 +505,7 @@ export function rackCsv(r: Racks): string {
   for (const k of r.racks) {
     for (const i of itemsTopDown(k)) {
       const top = i.slot + i.ru - 1;
-      rows.push([k.name, i.ru > 1 ? `${i.slot}-${top}` : i.slot, i.name, i.brand, i.ru, i.watts || "", i.kg || "", rackKinds.find((x) => x.id === i.kind)?.label ?? "", i.note]);
+      rows.push([k.name, `${i.ru > 1 ? `${i.slot}-${top}` : i.slot}${i.half ? (sideOf(i) === "L" ? " left" : " right") : ""}`, i.name, i.brand, i.ru, i.watts || "", i.kg || "", rackKinds.find((x) => x.id === i.kind)?.label ?? "", i.note]);
     }
   }
   return rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
@@ -465,7 +515,7 @@ export function rackCsv(r: Racks): string {
 export function rackSummary(r: Racks): { name: string; brand: string; ru: number; qty: number; watts: number; kg: number }[] {
   const m = new Map<string, { name: string; brand: string; ru: number; qty: number; watts: number; kg: number }>();
   for (const k of r.racks) for (const i of k.items) {
-    const key = `${i.brand}|${i.name}|${i.ru}`;
+    const key = `${i.brand}|${i.name}|${i.ru}|${i.half ? "h" : ""}`;
     const e = m.get(key) ?? { name: i.name, brand: i.brand, ru: i.ru, qty: 0, watts: 0, kg: 0 };
     e.qty++;
     e.watts += i.watts;
@@ -484,6 +534,8 @@ export const rackLibrary: RackDef[] = [
   g("Blank panel 1U", 1, "panel"),
   g("Blank panel 2U", 2, "panel"),
   g("Blank panel 3U", 3, "panel"),
+  { ...g("Blank panel 1U half", 1, "panel", "Half the width of the rack."), half: true },
+  { ...g("Blank panel 2U half", 2, "panel", "Half the width of the rack."), half: true },
   g("Vented panel 1U", 1, "panel"),
   g("Shelf 1U", 1, "panel"),
   g("Shelf 2U", 2, "panel"),

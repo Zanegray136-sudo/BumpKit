@@ -1,4 +1,4 @@
-import { findPort, type PortRef, type RackCable, type RackKind, type Racks } from "./rack";
+import { findPort, sideOf, type PortRef, type RackCable, type RackKind, type Racks } from "./rack";
 
 export type V3 = [number, number, number];
 
@@ -44,8 +44,8 @@ export function sceneBoxes(r: Racks): Box[] {
     for (const i of k.items) {
       const d = i.kind === "panel" ? PANEL_D : ITEM_D;
       out.push({
-        min: [ox - RACK_W / 2 + 0.005, BASE_Y + (i.slot - 1) * U_M + 0.0015, FRONT_Z - d],
-        max: [ox + RACK_W / 2 - 0.005, BASE_Y + (i.slot - 1 + i.ru) * U_M - 0.0015, FRONT_Z],
+        min: [ox - RACK_W / 2 + 0.005 + (sideOf(i) === "R" ? RACK_W / 2 - 0.005 + 0.003 : 0), BASE_Y + (i.slot - 1) * U_M + 0.0015, FRONT_Z - d],
+        max: [ox + RACK_W / 2 - 0.005 - (sideOf(i) === "L" ? RACK_W / 2 - 0.005 + 0.003 : 0), BASE_Y + (i.slot - 1 + i.ru) * U_M - 0.0015, FRONT_Z],
         colour: kindColour[i.kind],
         kind: "item",
         rack: k.id,
@@ -64,8 +64,10 @@ export function portWorld(r: Racks, ref: PortRef): { pos: V3; out: V3 } | null {
   const same = f.item.ports.filter((p) => p.face === f.port.face);
   const n = same.length;
   const idx = same.findIndex((p) => p.id === f.port.id);
-  const span = RACK_W - 0.06;
-  const x = rackX(r, f.rack.id) - span / 2 + ((idx + 0.5) * span) / n;
+  const sd = sideOf(f.item);
+  const span = sd === "F" ? RACK_W - 0.06 : RACK_W / 2 - 0.04;
+  const centre = rackX(r, f.rack.id) + (sd === "L" ? -RACK_W / 4 : sd === "R" ? RACK_W / 4 : 0);
+  const x = centre - span / 2 + ((idx + 0.5) * span) / n;
   const y = BASE_Y + (f.item.slot - 1 + f.item.ru / 2) * U_M;
   const depth = f.item.kind === "panel" ? PANEL_D : ITEM_D;
   return f.port.face === "front" ? { pos: [x, y, FRONT_Z], out: [0, 0, 1] } : { pos: [x, y, FRONT_Z - depth], out: [0, 0, -1] };

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { cableType, findPort, portTypes, type Port, type PortRef, type Rack, type RackItem, type Racks } from "../utils/rack";
+import { cableType, findPort, portTypes, sideOf, type Port, type PortRef, type Rack, type RackItem, type Racks } from "../utils/rack";
 import { kindColour } from "../utils/rack3d";
 
 const U = 24;
@@ -37,6 +37,8 @@ export default function RackPatch2D({ racks, face, selItem, selCable, pending, o
   const W = PAD * 2 + order.length * RW + Math.max(0, order.length - 1) * GAP;
   const H = TOP + tall * U + 16;
 
+  const hx = (it: RackItem) => (sideOf(it) === "R" ? INNER / 2 : 0);
+  const hw = (it: RackItem) => (it.half ? INNER / 2 - 2 : INNER - 2);
   const geo = (rack: Rack, idx: number) => {
     const x0 = PAD + idx * (RW + GAP);
     const xi = x0 + LABEL + RAIL;
@@ -46,10 +48,12 @@ export default function RackPatch2D({ racks, face, selItem, selCable, pending, o
   const portXY = (rack: Rack, idx: number, it: RackItem, p: Port) => {
     const g = geo(rack, idx);
     const same = it.ports.filter((q) => q.face === p.face);
-    const span = INNER - 20;
+    const sd = sideOf(it);
+    const span = sd === "F" ? INNER - 20 : INNER / 2 - 14;
     let rel = ((same.findIndex((q) => q.id === p.id) + 0.5) * span) / same.length - span / 2;
     if (face === "rear") rel = -rel;
-    return { x: g.xi + INNER / 2 + rel, y: g.yOf(it) + it.ru * U - 8 };
+    const shift = sd === "F" ? 0 : sd === "L" ? -INNER / 4 : INNER / 4;
+    return { x: g.xi + INNER / 2 + shift + rel, y: g.yOf(it) + it.ru * U - 8 };
   };
   const where = new Map<string, { x: number; y: number }>();
   order.forEach((k, idx) => k.items.forEach((it) => it.ports.forEach((p) => p.face === face && where.set(`${k.id}|${it.id}|${p.id}`, portXY(k, idx, it, p)))));
@@ -124,9 +128,9 @@ export default function RackPatch2D({ racks, face, selItem, selCable, pending, o
                 const sel = selItem && selItem.item === it.id && selItem.rack === k.id;
                 return (
                   <g key={it.id} onClick={(e) => (e.stopPropagation(), onPickItem(k.id, it.id))} style={{ cursor: "pointer" }}>
-                    <rect x={g.xi + 1} y={y + 1} width={INNER - 2} height={it.ru * U - 2} rx="2" fill={kindColour[it.kind]} fillOpacity="0.85" stroke={sel ? "#facc15" : "#ffffff"} strokeOpacity={sel ? 1 : 0.2} strokeWidth={sel ? 2 : 1} />
-                    <text x={g.xi + 6} y={y + 11} fontSize="9.5" fontWeight="600" fill="#fafafa">
-                      {(it.name || "Unnamed").length > 34 ? `${(it.name || "").slice(0, 33)}…` : it.name || "Unnamed"}
+                    <rect x={g.xi + 1 + hx(it)} y={y + 1} width={hw(it)} height={it.ru * U - 2} rx="2" fill={kindColour[it.kind]} fillOpacity="0.85" stroke={sel ? "#facc15" : "#ffffff"} strokeOpacity={sel ? 1 : 0.2} strokeWidth={sel ? 2 : 1} />
+                    <text x={g.xi + 6 + hx(it)} y={y + 11} fontSize="9.5" fontWeight="600" fill="#fafafa">
+                      {(it.name || "Unnamed").length > (it.half ? 15 : 34) ? `${(it.name || "").slice(0, it.half ? 14 : 33)}…` : it.name || "Unnamed"}
                     </text>
                   </g>
                 );

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { fits, type Rack, type RackKind } from "../utils/rack";
+import { fits, sideOf, type Rack, type RackKind, type Side } from "../utils/rack";
 
 const U = 26;
 const LABEL = 30;
@@ -21,7 +21,7 @@ type Props = {
   rack: Rack;
   selId: string;
   onSelect: (id: string) => void;
-  onMove: (id: string, slot: number) => void;
+  onMove: (id: string, slot: number, side?: "L" | "R") => void;
   onNudge: (id: string, dir: 1 | -1) => void;
 };
 
@@ -29,7 +29,7 @@ type Props = {
 export default function RackElevation({ rack, selId, onSelect, onMove, onNudge }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ id: string; y: number; slot: number; px: number; moved: boolean } | null>(null);
-  const [ghost, setGhost] = useState<{ id: string; slot: number } | null>(null);
+  const [ghost, setGhost] = useState<{ id: string; slot: number; side: Side } | null>(null);
 
   const W = LABEL + RAIL * 2 + INNER + 8;
   const H = TOP + rack.ru * U + 10;
@@ -51,15 +51,23 @@ export default function RackElevation({ rack, selId, onSelect, onMove, onNudge }
     const want = d.slot + Math.round(-(e.clientY - d.y) / d.px);
     if (want !== d.slot) d.moved = true;
     // Walk back toward where it started until it fits, so it stops against its neighbours.
+    const box = svg.current?.getBoundingClientRect();
+    const fx = box ? ((e.clientX - box.left) / box.width) * W : x0 + INNER / 2;
+    const wantSide: Side = !it.half ? "F" : fx < x0 + INNER / 2 ? "L" : "R";
+    if (wantSide !== sideOf(it)) d.moved = true;
+    let side = wantSide;
     let s = Math.max(1, Math.min(rack.ru - it.ru + 1, want));
     const step = s > d.slot ? -1 : 1;
-    while (s !== d.slot && !fits(rack, s, it.ru, d.id)) s += step;
-    setGhost(d.moved ? { id: d.id, slot: s } : null);
+    while (s !== d.slot && !fits(rack, s, it.ru, d.id, side)) s += step;
+    // Dropping on the other half is only allowed where it is free.
+    if (!fits(rack, s, it.ru, d.id, side)) side = sideOf(it);
+    setGhost(d.moved ? { id: d.id, slot: s, side } : null);
   };
   const end = () => {
     const d = drag.current;
     drag.current = null;
-    if (d && ghost && ghost.slot !== d.slot) onMove(d.id, ghost.slot);
+    const was = d ? rack.items.find((i) => i.id === d.id) : undefined;
+    if (d && ghost && was && (ghost.slot !== d.slot || ghost.side !== sideOf(was))) onMove(d.id, ghost.slot, ghost.side === "F" ? undefined : ghost.side);
     setGhost(null);
   };
 
@@ -87,17 +95,21 @@ export default function RackElevation({ rack, selId, onSelect, onMove, onNudge }
       })}
       {rack.items.map((it) => {
         const slot = ghost?.id === it.id ? ghost.slot : it.slot;
+        const sd: Side = ghost?.id === it.id ? ghost.side : sideOf(it);
+        const dx = sd === "R" ? INNER / 2 : 0;
+        const bw = sd === "F" ? INNER - 2 : INNER / 2 - 2;
         const y = yOf(slot, it.ru);
         const h = it.ru * U;
         const sel = it.id === selId;
-        const name = it.name.length > 34 ? `${it.name.slice(0, 33)}…` : it.name;
+        const cap = sd === "F" ? 34 : 15;
+        const name = it.name.length > cap ? `${it.name.slice(0, cap - 1)}…` : it.name;
         const sub = [it.brand, it.watts ? `${it.watts} W` : "", it.kg ? `${it.kg} kg` : ""].filter(Boolean).join("  ");
         return (
           <g
             key={it.id}
             tabIndex={0}
             role="button"
-            aria-label={`${it.name || "Unnamed"}, ${it.ru}U at ${slot}${sel ? ", selected" : ""}`}
+            aria-label={`${it.name || "Unnamed"}, ${it.ru}U${sd === "F" ? "" : sd === "L" ? " left half" : " right half"} at ${slot}${sel ? ", selected" : ""}`}
             aria-pressed={sel}
             style={{ cursor: "grab", touchAction: "none", outline: "none" }}
             opacity={ghost?.id === it.id ? 0.75 : 1}
@@ -111,11 +123,11 @@ export default function RackElevation({ rack, selId, onSelect, onMove, onNudge }
               else if (e.key === "Enter" || e.key === " ") (e.preventDefault(), onSelect(it.id));
             }}
           >
-            <rect x={x0 + 1} y={y + 1} width={INNER - 2} height={h - 2} rx="2" fill={fill[it.kind]} fillOpacity={it.kind === "panel" ? 0.9 : 0.85} stroke={sel ? "#facc15" : "#ffffff"} strokeOpacity={sel ? 1 : 0.25} strokeWidth={sel ? 2 : 1} />
-            <text x={x0 + 8} y={y + (it.ru > 1 && sub ? 15 : h / 2 + 4)} fontSize="11.5" fontWeight="600" fill="#fafafa">
+            <rect x={x0 + 1 + dx} y={y + 1} width={bw} height={h - 2} rx="2" fill={fill[it.kind]} fillOpacity={it.kind === "panel" ? 0.9 : 0.85} stroke={sel ? "#facc15" : "#ffffff"} strokeOpacity={sel ? 1 : 0.25} strokeWidth={sel ? 2 : 1} />
+            <text x={x0 + 8 + dx} y={y + (it.ru > 1 && sub ? 15 : h / 2 + 4)} fontSize="11.5" fontWeight="600" fill="#fafafa">
               {name || "Unnamed"}
             </text>
-            {it.ru > 1 && sub && (
+            {it.ru > 1 && sub && sd === "F" && (
               <text x={x0 + 8} y={y + 29} fontSize="10" fill="#e4e4e7" fillOpacity="0.85">
                 {sub.length > 38 ? `${sub.slice(0, 37)}…` : sub}
               </text>
