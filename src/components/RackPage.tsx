@@ -575,8 +575,15 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
   const [f, setF] = useState(blank);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const match = (d: RackDef) => (kind === "all" || d.kind === kind) && words.every((w) => `${d.name} ${d.brand}`.toLowerCase().includes(w));
-  const shown = rackLibrary.filter(match);
-  const brands = [...new Set(rackGear.filter(match).map((d) => d.brand))].sort((a, b) => a.localeCompare(b));
+  const searching = words.length > 0 || kind !== "all";
+  const everything = [...rackGear, ...rackLibrary];
+  const categories = rackKinds
+    .map((k) => {
+      const items = everything.filter((d) => d.kind === k.id && match(d));
+      const brands = [...new Set(items.filter((d) => d.source).map((d) => d.brand))].sort((a, b) => a.localeCompare(b));
+      return { k, brands, items, generic: items.filter((d) => !d.source) };
+    })
+    .filter((c) => c.items.length > 0);
   const mine = gear.map((d, i) => ({ d, i })).filter((x) => match(x.d));
   const row = (d: RackDef, key: string, forget?: () => void, grouped = false) => (
     <li key={key} className="flex items-center gap-1">
@@ -634,16 +641,29 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
             <ul>{mine.map((x) => row(x.d, `m${x.i}`, () => onForget(x.i)))}</ul>
           </section>
         )}
-        {brands.map((b) => (
-          <section key={b}>
-            <h3 className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">{b}</h3>
-            <ul>{rackGear.filter((d) => d.brand === b && match(d)).map((d) => row(d, `${b} ${d.name}`, undefined, true))}</ul>
-          </section>
+        {categories.length === 0 && <p className="text-sm text-zinc-500">Nothing matches. Add your own below.</p>}
+        {categories.map((c) => (
+          <details key={c.k.id} open={searching} className="rounded-lg border border-zinc-800">
+            <summary className="flex cursor-pointer items-center justify-between px-2 py-1.5 text-sm font-medium text-zinc-200">
+              <span>{c.k.label}</span>
+              <span className="text-xs font-normal text-zinc-500">{c.items.length}</span>
+            </summary>
+            <div className="space-y-1.5 px-1.5 pb-1.5">
+              {c.brands.map((b) => (
+                <section key={b}>
+                  <h4 className="px-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">{b}</h4>
+                  <ul>{c.items.filter((d) => d.source && d.brand === b).map((d) => row(d, `${b} ${d.name}`, undefined, true))}</ul>
+                </section>
+              ))}
+              {c.generic.length > 0 && (
+                <section>
+                  <h4 className="px-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Generic</h4>
+                  <ul>{c.generic.map((d) => row(d, `g ${d.name}`))}</ul>
+                </section>
+              )}
+            </div>
+          </details>
         ))}
-        <section>
-          <h3 className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">By type and height</h3>
-          {shown.length === 0 ? <p className="text-sm text-zinc-500">Nothing matches. Add your own below.</p> : <ul>{shown.map((d) => row(d, d.name))}</ul>}
-        </section>
       </div>
       <details className="rounded-lg border border-zinc-800 p-2">
         <summary className="cursor-pointer text-sm text-zinc-300">Barco E2 Gen 2 cards</summary>

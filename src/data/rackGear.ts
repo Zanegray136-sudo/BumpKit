@@ -107,5 +107,42 @@ export const rackGear: RackDef[] = [
     g({ brand: "MA Lighting", name: `grandMA3 processing unit ${m}`, ru: 2, watts: 200, kg: 5, kind: kind("lighting"), note: `Maximum 200 VA. 8 DMX out, 2 etherCON, powerCON TRUE1 and 3 USB. ${SIDES}`, source: "https://help.malighting.com/grandMA3/2.0/HTML/key_pu_technical_data.html", ports: [...run("dmx", "out", "rear", 8, "DMX"), ...run("ethernet", "io", "rear", 2, "Net"), ...run("powercon", "in", "rear", 1, "Power"), ...run("usb", "io", "rear", 3, "USB")] })
   ),
   g({ brand: "MA Lighting", name: "grandMA3 onPC rack-unit", ru: 2, watts: 100, kg: 4, kind: kind("lighting"), note: "Maximum 100 VA. 87 mm high. Connectors are those on the rear panel.", source: "https://help.malighting.com/grandMA3/2.3/HTML/key_rack_unit_technical_data.html", ports: [...run("displayport", "out", "rear", 2, "Screen"), ...run("ethernet", "io", "rear", 2, "Net"), ...run("dmx", "out", "rear", 2, "DMX out"), ...run("dmx", "in", "rear", 1, "DMX in"), ...run("usb", "io", "rear", 4, "USB"), ...run("iec", "in", "rear", 1, "Power")] }),
+  // ---- Midas
+  g({ brand: "Midas", name: "DL251", ru: 5, watts: 110, kg: 10, kind: kind("audio"), note: `48 mic/line in, 16 line out, with dual redundant supplies. Watts is the maker's figure for both supplies at 230 V. ${SIDES}`, source: "https://shop.solotech.com/products/midas-dl251-48-in-16-output-digital-stage-box", ports: [...run("xlr", "in", "rear", 48, "In"), ...run("xlr", "out", "rear", 16, "Out")] }),
+  g({ brand: "Midas", name: "DL32", ru: 3, watts: 55, kg: 5.7, kind: kind("audio"), note: "32 mic/line in, 16 line out, all on the front panel.", source: "https://www.musiciansfriend.com/pro-audio/midas-dl32-32-input-digital-stage-box/j38604000000000?index=14", ports: [...run("xlr", "in", "front", 32, "In"), ...run("xlr", "out", "front", 16, "Out")] }),
+  // ---- Allen & Heath
+  g({ brand: "Allen & Heath", name: "GX4816", ru: 5, watts: 80, kg: 8, kind: kind("audio"), note: `48 mic in, 16 XLR out. Maximum mains consumption. ${SIDES}`, source: "https://media.musson.com/mti/docs/g/x/gx4816-datasheet.pdf", ports: [...run("xlr", "in", "front", 48, "In"), ...run("xlr", "out", "front", 16, "Out")] }),
+  g({ brand: "Allen & Heath", name: "DX168-R", ru: 2, watts: 35, kg: 0, kind: kind("audio"), note: `16 mic/line in, 8 XLR out. Maximum power. The listing does not give a weight. ${SIDES}`, source: "https://www.markertek.com/product/ah-dx168-r/allen-heath-dx168-r-2ru-16x8-rack-mount-dx-96khz-xlr-scalable-i-o-expander-for-allen-heath-digital-mixers", ports: [...run("xlr", "in", "front", 16, "In"), ...run("xlr", "out", "front", 8, "Out")] }),
+  // ---- DiGiCo
+  g({ brand: "DiGiCo", name: "SD-MiNi Rack", ru: 4, watts: 0, kg: 0, kind: kind("audio"), note: "Dual redundant supplies. The listing gives the height only. Power and weight depend on the cards fitted, so enter yours.", source: "https://shop.solotech.com/products/digico-sd-mini-rack-stage-box" }),
+  g({ brand: "DiGiCo", name: "D2-Rack", ru: 9, watts: 0, kg: 0, kind: kind("audio"), note: "Redundant supplies. The listing gives the height only, so enter power and weight for your cards.", source: "https://shop.solotech.com/products/digico-d2-rack" }),
+  // ---- Lab.gruppen
+  g({ brand: "Lab.gruppen", name: "PLM 12K44", ru: 2, watts: 0, kg: 16.5, kind: kind("audio"), note: "Four-channel amplifier with DSP, 4 x 3000 W into 4 ohms. The listing gives no power draw, so enter yours.", source: "https://www.thomannmusic.com/lab_gruppen_plm_12k44_sp.htm" }),
+  // ---- Shure
+  g({ brand: "Shure", name: "UA844+SWB", ru: 1, watts: 0, kg: 0, kind: kind("audio"), note: "Five-way antenna and power distribution, fed by an external DC supply (14 to 18 V). The listing gives no weight or draw.", source: "https://www.andertons.co.uk/shure-antenna-power-distribution-system-470-690-mhz/" }),
+
+  // ---- Luminex
+  g({ brand: "Luminex", name: "GigaCore 26i", ru: 1, watts: 30, kg: 4, kind: kind("network"), note: "26 gigabit ports. Maximum 30 W, or 430 W with PoE. Discontinued by Luminex.", source: "https://aclighting.com/gigacore-26i" }),
+  // ---- Netgear
+  g({ brand: "Netgear", name: "M4250 MSM4214X", ru: 1, watts: 0, kg: 1.745, kind: kind("network"), note: "12 x 2.5G and 2 x SFP+, with the ports facing the back. The page gives no power figure.", source: "https://www.netgear.com/uk/business/wired/switches/fully-managed/msm4214x/", ports: [...run("ethernet", "io", "rear", 12, "2.5G"), ...run("fibre", "io", "rear", 2, "SFP+")] }),
+  g({ brand: "Netgear", name: "M4250 GSM4230PX", ru: 1, watts: 47, kg: 0, kind: kind("network"), note: "24 x 1G PoE+ (480 W budget), 2 x 1G and 4 x SFP+. 47 W without PoE, 614 W with it. The page gives no weight.", source: "https://www.netgear.com/no/business/wired/switches/fully-managed/gsm4230px/" }),
+
+  // ---- Pathway
+  g({ brand: "Pathway", name: "Pathport OCTO 6421", ru: 1, watts: 0, kg: 2.2, kind: kind("lighting"), note: "Eight-port DMX/RDM gateway with XLR5 on the rear. 40 mm high. The sheets give no power draw.", source: "https://el3.co.jp/en/products/405", ports: run("dmx", "out", "rear", 8, "DMX") }),
+
+  // ---- Novastar
+  g({ brand: "Novastar", name: "MCTRL4K", ru: 2, watts: 30, kg: 4.6, kind: kind("video"), note: "LED controller with a DisplayPort 1.2 input, 16 Ethernet outputs and four 10G optical outputs (89 mm high).", source: "https://www.rentex.com/wp-content/uploads/2018/02/NovaStar-Controller-MCTRL4K-Specifications-Rev1.0.1.pdf", ports: [...run("displayport", "in", "rear", 1, "DP in"), ...run("ethernet", "out", "rear", 16, "Out"), ...run("fibre", "out", "rear", 4, "10G out")] }),
+  g({ brand: "Novastar", name: "VX4S", ru: 1, watts: 25, kg: 2.55, kind: kind("video"), note: "All-in-one LED controller, 45 mm high. The maker's sheet gives 25 W, though Elation lists 16 W.", source: "https://benelux.novelty.fr/download/materiel_fiches_techniques/novastar_vx4s_ft.pdf" }),
+  // ---- Brompton
+  g({ brand: "Brompton", name: "Tessera SX40", ru: 2, watts: 144, kg: 7.5, kind: kind("video"), note: "LED processor. 1 SDI and 1 HDMI 2.0 in, 40 RJ45 out, 4 x 10G single-mode out, 2 x 1G control, DMX.", source: "https://www.roevisual.com/us-en/products/sx-40-led-processing-platform", ports: [...run("sdi", "in", "rear", 1, "SDI in"), ...run("hdmi", "in", "rear", 1, "HDMI in"), ...run("ethernet", "out", "rear", 40, "RJ45 out"), ...run("fibre", "out", "rear", 4, "10G out"), ...run("ethernet", "io", "rear", 2, "Control")] }),
+  // ---- Analog Way
+  g({ brand: "Analog Way", name: "Aquilon RS2", ru: 4, watts: 700, kg: 0, kind: kind("video"), note: "Maximum consumption with redundant supplies. Inputs and outputs depend on the cards fitted. The sheets give no weight.", source: "https://ret.de/media/uploads/2020/02/AnalogWay_Aquilon_RS2_Datenblatt.pdf" }),
+  // ---- Blackmagic Design
+  g({ brand: "Blackmagic Design", name: "ATEM 4 M/E Constellation 4K Plus", ru: 4, watts: 400, kg: 0, kind: kind("video"), note: "80 SDI inputs and 52 SDI outputs, with two internal supplies. Maximum power. The page gives no weight.", source: "https://www.blackmagicdesign.com/ae/products/atemconstellation/techspecs/W-APS-26" }),
+
+  // ---- Furman
+  g({ brand: "Furman", name: "PL-PLUS C", ru: 1, watts: 0, kg: 5.4, kind: kind("power"), note: "15 A power conditioner with nine outlets. It passes power through, so leave watts at 0. Weight is 12 lb.", source: "https://www.guitarcenter.com/Furman/PL-Plus-C-Power-Conditioner.gc" }),
+  // ---- APC
+  g({ brand: "APC", name: "Smart-UPS C SMC1500-2UC", ru: 2, watts: 0, kg: 25.3, kind: kind("power"), note: "1500 VA UPS. It supplies power rather than drawing it, so check its rating against your rack total.", source: "https://www.markertek.com/Attachments/Specifications/APC/SMC1500-2UC-Specifications.pdf" }),
 ];
 
