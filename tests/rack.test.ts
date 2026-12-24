@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { addBlanks, addItem, addRack, duplicateItem, duplicateRack, emptyRacks, fits, freeUnits, heavyToBottom, moveItem, nudgeItem, packRack, parseRacks, patchItem, patchRack, rackChecks, rackCsv, rackLibrary, rackSummary, rackTotals, removeItem, removeRack, type RackDef } from "../src/utils/rack";
 import { cleanShow } from "../src/utils/show";
-import { rackGear } from "../src/data/rackGear";
+import { rackGear, e2Config, e2Standard } from "../src/data/rackGear";
 
 const def = (name: string, ru: number, watts = 0, kg = 0): RackDef => ({ name, brand: "", ru, watts, kg, kind: "audio", note: "" });
 const start = () => {
@@ -291,5 +291,24 @@ describe("branded rack gear", () => {
     expect(rio.ru).toBe(5);
     const mixed = addItem(r.racks, a.id, rio);
     expect(mixed.id === "").toBe(false);
+  });
+});
+
+describe("Barco E2 cards", () => {
+  it("standard layout adds up to the maker's totals", () => {
+    const d = e2Config(e2Standard.inputs, e2Standard.outputs);
+    const n = (dir: string, type: string) => (d.ports ?? []).filter((p) => p.dir === dir && p.type === type).length;
+    expect(n("in", "sdi")).toBe(16);
+    expect(n("in", "hdmi")).toBe(12);
+    expect(n("in", "displayport")).toBe(12);
+    expect(n("out", "sdi")).toBe(4);
+    expect(n("out", "hdmi")).toBe(13);
+    expect(n("out", "displayport")).toBe(1);
+    expect(new Set((d.ports ?? []).map((p) => p.id)).size).toBe(58);
+  });
+  it("empty slots add no connectors and fewer cards show in the note", () => {
+    const d = e2Config(["hdmi"], ["dp"]);
+    expect((d.ports ?? []).length).toBe(8);
+    expect(d.note.includes("1 of 8 input cards")).toBe(true);
   });
 });

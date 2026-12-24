@@ -12,11 +12,60 @@ type Gear = Omit<RackDef, "source" | "note" | "ports"> & { note?: string; ports?
 const g = (d: Gear): RackDef => ({ ...d, note: d.note ?? "", ports: d.ports ?? [] });
 const kind = (k: RackKind) => k;
 
+// ---- Barco E2 Gen 2 cards
+
+/** The Gen 2 cards the maker lists for the E2: 8 input slots and 4 output slots. */
+export type E2Card = "none" | "combo" | "hdmi" | "dp";
+export const e2Cards: { id: E2Card; label: string; sdi: number; hdmi: number; dp: number }[] = [
+  { id: "none", label: "Empty slot", sdi: 0, hdmi: 0, dp: 0 },
+  { id: "combo", label: "4K60 Tri-Combo (4× 12G-SDI, 1 HDMI 2.0, 1 DP 1.2)", sdi: 4, hdmi: 1, dp: 1 },
+  { id: "hdmi", label: "HDMI 2.0 quad (4× HDMI)", sdi: 0, hdmi: 4, dp: 0 },
+  { id: "dp", label: "DisplayPort 1.2 quad (4× DP)", sdi: 0, hdmi: 0, dp: 4 },
+];
+export const E2_IN_SLOTS = 8;
+export const E2_OUT_SLOTS = 4;
+/** A layout that adds up to the maker's totals: 40 inputs (16 SDI, 12 HDMI, 12 DP) and 18 outputs (4 SDI, 13 HDMI, 1 DP). */
+export const e2Standard = { inputs: ["combo", "combo", "combo", "combo", "hdmi", "hdmi", "dp", "dp"] as E2Card[], outputs: ["combo", "hdmi", "hdmi", "hdmi"] as E2Card[] };
+
+const E2_SOURCE = "https://assets.barco.com/asset/2a4d3f41-17b4-4d64-8bf7-eaa41962a366/E2-Gen-2-en-Spec-sheet.pdf";
+
+/** An E2 Gen 2 with the chosen cards fitted, one connector per jack on the back. */
+export function e2Config(inputs: E2Card[], outputs: E2Card[]): RackDef {
+  const ports: Port[] = [];
+  const fit = (cards: E2Card[], slots: number, dir: PortDir, label: string) => {
+    for (let i = 0; i < slots; i++) {
+      const c = e2Cards.find((x) => x.id === (cards[i] ?? "none")) ?? e2Cards[0];
+      const add = (type: PortType, n: number, tag: string) => {
+        for (let k = 1; k <= n; k++) ports.push({ id: `${dir[0]}${i + 1}-${type}-${k}`, name: `${label}${i + 1} ${tag}${n > 1 ? ` ${k}` : ""}`, type, dir, face: "rear" });
+      };
+      add("sdi", c.sdi, "SDI");
+      add("hdmi", c.hdmi, "HDMI");
+      add("displayport", c.dp, "DP");
+    }
+  };
+  fit(inputs, E2_IN_SLOTS, "in", "In");
+  fit(outputs, E2_OUT_SLOTS, "out", "Out");
+  const count = (cards: E2Card[], slots: number) => cards.slice(0, slots).filter((c) => c !== "none").length;
+  return {
+    brand: "Barco",
+    name: "E2 Gen 2",
+    ru: 4,
+    watts: 1100,
+    kg: 31,
+    kind: "video",
+    note: `Event Master processor, 1,100 W with dual redundant supplies. ${count(inputs, E2_IN_SLOTS)} of ${E2_IN_SLOTS} input cards and ${count(outputs, E2_OUT_SLOTS)} of ${E2_OUT_SLOTS} output cards fitted.`,
+    ports,
+    source: E2_SOURCE,
+  };
+}
+
 /**
  * Real gear, with height, power and weight taken from the maker's own sheet or manual. Where a sheet gives amps, watts is that current at 230 V,
  * and the note says so. Anything a sheet does not state is left out rather than guessed.
  */
 export const rackGear: RackDef[] = [
+  // ---- Barco (cards can be chosen in the library)
+  e2Config(e2Standard.inputs, e2Standard.outputs),
   // ---- Shure
   g({ brand: "Shure", name: "ULXD4D", ru: 1, watts: A230(0.26), kg: 3.36, kind: kind("audio"), note: `Two-channel digital wireless receiver. ${AMPS} Weight is without antennas.`, source: "https://www.manualslib.com/manual/530869/Shure-Ulx-D.html?page=54", ports: [...run("xlr", "out", "rear", 2, "Out"), ...run("ethernet", "io", "rear", 2, "Dante")] }),
   g({ brand: "Shure", name: "ULXD4Q", ru: 1, watts: A230(0.32), kg: 3.45, kind: kind("audio"), note: `Four-channel digital wireless receiver. ${AMPS} Weight is without antennas.`, source: "https://www.manualslib.com/manual/530869/Shure-Ulx-D.html?page=54", ports: [...run("xlr", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 2, "Dante")] }),
@@ -48,7 +97,6 @@ export const rackGear: RackDef[] = [
   g({ brand: "Blackmagic Design", name: "Videohub 120x120 12G", ru: 6, watts: 140, kg: 0, kind: kind("video"), note: "Maximum power 140 W. The maker's page does not list a weight. 120 in and 120 out on the back.", source: "https://www.blackmagicdesign.com/products/blackmagicvideohub/techspecs" }),
 
   // ---- Barco
-  g({ brand: "Barco", name: "E2 Gen 2", ru: 4, watts: 1100, kg: 31, kind: kind("video"), note: "Event Master processor. 1,100 W with dual redundant supplies. Inputs and outputs depend on the cards fitted, up to 40 in and 18 out.", source: "https://assets.barco.com/asset/2a4d3f41-17b4-4d64-8bf7-eaa41962a366/E2-Gen-2-en-Spec-sheet.pdf" }),
 
   // ---- disguise
   g({ brand: "disguise", name: "vx 4+", ru: 4, watts: 785, kg: 21, kind: kind("video"), note: "Media server. Peak power 785 W.", source: "https://www.disguise.one/media/8645/spec_sheet_vx-4plus.pdf" }),
@@ -60,3 +108,4 @@ export const rackGear: RackDef[] = [
   ),
   g({ brand: "MA Lighting", name: "grandMA3 onPC rack-unit", ru: 2, watts: 100, kg: 4, kind: kind("lighting"), note: "Maximum 100 VA. 87 mm high. Connectors are those on the rear panel.", source: "https://help.malighting.com/grandMA3/2.3/HTML/key_rack_unit_technical_data.html", ports: [...run("displayport", "out", "rear", 2, "Screen"), ...run("ethernet", "io", "rear", 2, "Net"), ...run("dmx", "out", "rear", 2, "DMX out"), ...run("dmx", "in", "rear", 1, "DMX in"), ...run("usb", "io", "rear", 4, "USB"), ...run("iec", "in", "rear", 1, "Power")] }),
 ];
+

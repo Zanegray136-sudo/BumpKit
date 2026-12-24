@@ -1,4 +1,4 @@
-import { rackGear } from "../data/rackGear";
+import { E2_IN_SLOTS, E2_OUT_SLOTS, e2Cards, e2Config, e2Standard, rackGear, type E2Card } from "../data/rackGear";
 import { useEffect, useMemo, useRef, useState } from "react";
 import LightingSidebar, { type LightingStep } from "./LightingSidebar";
 import RackElevation from "./RackElevation";
@@ -596,6 +596,24 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
       )}
     </li>
   );
+  const [e2In, setE2In] = useState<E2Card[]>(e2Standard.inputs);
+  const [e2Out, setE2Out] = useState<E2Card[]>(e2Standard.outputs);
+  const e2Pick = (list: E2Card[], set: (c: E2Card[]) => void, label: string, n: number) => (
+    <div className="space-y-1">
+      {Array.from({ length: n }, (_, i) => (
+        <label key={i} className="flex items-center gap-2 text-xs text-zinc-400">
+          <span className="w-14 shrink-0">{label} {i + 1}</span>
+          <select className="input min-w-0 flex-1 !py-1" aria-label={`${label} card ${i + 1}`} value={list[i] ?? "none"} onChange={(e) => set(Array.from({ length: n }, (_, k) => (k === i ? (e.target.value as E2Card) : list[k] ?? "none")))}>
+            {e2Cards.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+    </div>
+  );
   const valid = f.name.trim().length > 0 && f.ru >= 1;
   return (
     <aside className="panel flex min-h-0 flex-col gap-3 !p-3" aria-label="Gear">
@@ -627,6 +645,22 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
           {shown.length === 0 ? <p className="text-sm text-zinc-500">Nothing matches. Add your own below.</p> : <ul>{shown.map((d) => row(d, d.name))}</ul>}
         </section>
       </div>
+      <details className="rounded-lg border border-zinc-800 p-2">
+        <summary className="cursor-pointer text-sm text-zinc-300">Barco E2 Gen 2 cards</summary>
+        <div className="mt-2 space-y-2">
+          <p className="text-xs text-zinc-500">Pick the input and output cards fitted. Each card's connectors appear on the back for patching.</p>
+          {e2Pick(e2In, setE2In, "Input", E2_IN_SLOTS)}
+          {e2Pick(e2Out, setE2Out, "Output", E2_OUT_SLOTS)}
+          <div className="flex gap-2">
+            <button type="button" className="btn-primary flex-1 !py-1.5 text-sm" onClick={() => onAdd(e2Config(e2In, e2Out))}>
+              Add E2 to rack
+            </button>
+            <button type="button" className="btn flex-1 !py-1.5 text-sm" onClick={() => (setE2In(e2Standard.inputs), setE2Out(e2Standard.outputs))}>
+              Full layout
+            </button>
+          </div>
+        </div>
+      </details>
       <details className="rounded-lg border border-zinc-800 p-2">
         <summary className="cursor-pointer text-sm text-zinc-300">Add your own</summary>
         <div className="mt-2 space-y-2">
