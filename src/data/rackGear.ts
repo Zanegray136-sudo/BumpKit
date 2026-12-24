@@ -142,7 +142,86 @@ export const rackGear: RackDef[] = [
 
   // ---- Furman
   g({ brand: "Furman", name: "PL-PLUS C", ru: 1, watts: 0, kg: 5.4, kind: kind("power"), note: "15 A power conditioner with nine outlets. It passes power through, so leave watts at 0. Weight is 12 lb.", source: "https://www.guitarcenter.com/Furman/PL-Plus-C-Power-Conditioner.gc" }),
-  // ---- APC
   g({ brand: "APC", name: "Smart-UPS C SMC1500-2UC", ru: 2, watts: 0, kg: 25.3, kind: kind("power"), note: "1500 VA UPS. It supplies power rather than drawing it, so check its rating against your rack total.", source: "https://www.markertek.com/Attachments/Specifications/APC/SMC1500-2UC-Specifications.pdf" }),
+  // ================= Batch 2 =================
+  // ---- Sennheiser
+  g({ brand: "Sennheiser", name: "EM 6000", ru: 1, watts: 35, kg: 5.2, kind: kind("audio"), note: "Two-channel digital receiver. Maximum 35 W on the spec sheet, though some Sennheiser pages show 85 W.", source: "https://www.sennheiser.com/globalassets/digizuite/41648-en-sp_1192_v13.0_em_6000_product_specification_en.pdf" }),
+  g({ brand: "Sennheiser", name: "EM 6000 Dante", ru: 1, watts: 35, kg: 5.2, kind: kind("audio"), note: "Two-channel digital receiver with two shielded RJ-45 Dante connections.", source: "https://www.sennheiser.com/globalassets/digizuite/41648-en-sp_1192_v13.0_em_6000_product_specification_en.pdf", ports: run("ethernet", "io", "rear", 2, "Dante") }),
+  g({ brand: "Sennheiser", name: "SR 2050 IEM", ru: 1, watts: A230(0.2), kg: 2.9, kind: kind("audio"), note: `Twin in-ear transmitter. ${AMPS}`, source: "https://www.fullcompass.com/common/files/38769-SR2050XPIEMDatasheet.pdf" }),
+  // ---- QSC
+  g({ brand: "QSC", name: "CXD4.5Q", ru: 2, watts: 0, kg: 10, kind: kind("audio"), note: "Four-channel networked amplifier with DSP, 89 mm high. The spec gives no power draw.", source: "https://de.qsys.com/resource-files/productresources/amp/cxd-q/cxd4.5q/q_amp_cxdq_45_archengspecs.txt" }),
+  g({ brand: "QSC", name: "PLD4.5", ru: 2, watts: 0, kg: 10, kind: kind("audio"), note: "Four-channel amplifier with DSP, 22 lb. The listing gives no power draw.", source: "https://www.markertek.com/product/qsc-pld4-5/qsc-pld4-5-processing-amplifier-2000-w-x-4-ch", ports: run("xlr", "in", "rear", 4, "In") }),
+  // ---- d&b audiotechnik
+  g({ brand: "d&b audiotechnik", name: "D40", ru: 2, watts: 0, kg: 13.8, kind: kind("audio"), note: "Four-channel amplifier. Two RJ45 Ethernet ports and a powerCON TRUE1 mains input.", source: "https://www.dbaudio.com/global/en/products/amplifiers/d40/", ports: [...run("ethernet", "io", "rear", 2, "Net"), ...run("powercon", "in", "rear", 1, "Power")] }),
+  g({ brand: "d&b audiotechnik", name: "D80", ru: 2, watts: 0, kg: 0, kind: kind("audio"), note: "Four-channel amplifier, 4 x 4000 W into 4 ohms. The page gives no weight or power draw.", source: "https://www.dbaudio.com/global/en/products/amplifiers/d80/" }),
+  g({ brand: "d&b audiotechnik", name: "40D", ru: 2, watts: 2900, kg: 13.3, kind: kind("audio"), note: "Four-channel installation amplifier. Peak output consumption is 2900 W, 130 W at idle.", source: "https://www.dbaudio.com/assets/products/downloads/manuals-documentation/electronics/dbaudio-datasheet-40d-1.4-en.pdf" }),
+  // ---- Crown
+  g({ brand: "Crown", name: "I-Tech 12000HD", ru: 2, watts: 0, kg: 12.7, kind: kind("audio"), note: "Two-channel amplifier, 4500 W per channel at 4 ohms, 20 A IEC inlet. The sheet gives no power draw.", source: "https://jblpro.com/de/products/i-tech-12000hd.html" }),
+  g({ brand: "Crown", name: "I-Tech 4x3500HD", ru: 2, watts: 0, kg: 13.2, kind: kind("audio"), note: "Four-channel amplifier, 2000 W per channel at 4 ohms. The sheet gives no power draw.", source: "https://jblpro.com/en/products/i-tech-4x3500hd.html" }),
+  // ---- Yamaha
+  g({ brand: "Yamaha", name: "Tio1608-D2", ru: 2, watts: 0, kg: 5.7, kind: kind("audio"), note: "Dante I/O rack with 16 mic/line in and 8 line out. The sheet gives no power draw.", source: "https://leisuretec.co.uk/cdn/shop/files/Tio1608-D2_Datasheet.pdf", ports: [...run("xlr", "in", "rear", 16, "In"), ...run("xlr", "out", "rear", 8, "Out")] }),
+  g({ brand: "Yamaha", name: "DSP-RX-EX", ru: 5, watts: 190, kg: 20, kind: kind("audio"), note: "RIVAGE PM DSP engine with dual redundant supplies, 220 mm high.", source: "https://shop.solotech.com/en-uk/products/yamaha-dsp-rx-ex-dsp-engine" }),
+  // ---- BSS
+  g({ brand: "BSS", name: "Soundweb London BLU-800", ru: 1, watts: 35, kg: 4.1, kind: kind("audio"), note: "Under 35 VA. The weight is the maker's estimate.", source: "https://www.leisuretec.co.uk/product/blu800-soundweb-london-chassis-only-1u-webbss00001/NWM5YS9CTFU4MDAgRGF0YXNoZWV0LnBkZg==" }),
+  g({ brand: "BSS", name: "Soundweb London BLU-806", ru: 1, watts: 35, kg: 4.1, kind: kind("audio"), note: "Specifications as the BLU-800 with Dante primary and secondary ports. The weight is the maker's estimate for the BLU-800.", source: "https://www.leisuretec.co.uk/product/blu800-soundweb-london-chassis-only-1u-webbss00001/NWM5YS9CTFU4MDAgRGF0YXNoZWV0LnBkZg==", ports: run("ethernet", "io", "rear", 2, "Dante") }),
+  // ---- Biamp
+  g({ brand: "Biamp", name: "TesiraFORTÉ DAN AI", ru: 1, watts: 35, kg: 3.63, kind: kind("audio"), note: "12 analog in, 8 analog out and Dante. Under 35 W.", source: "https://www.proacousticsusa.com/biamp-tesiraforte-dan-ai-digital-audio-server-dante.html" }),
+  // ---- Avid
+  g({ brand: "Avid", name: "VENUE Stage 64 (48x8)", ru: 10, watts: 0, kg: 39, kind: kind("audio"), note: "Stage rack with dual redundant supplies. The listing gives no power draw.", source: "https://empirepro.com/avid-venue-stage-64-stage-rack-48x8" }),
+  // ---- Focusrite
+  g({ brand: "Focusrite", name: "RedNet MP8R", ru: 1, watts: 30, kg: 5.75, kind: kind("audio"), note: "30 VA. Needs at least 440 mm of rack depth.", source: "https://manualshive.com/en/manual/focusrite/rednet-mp8r/2314543?page=12" }),
+  // ---- Lawo
+  g({ brand: "Lawo", name: "A__UHD Core", ru: 1, watts: 220, kg: 7, kind: kind("audio"), note: "IP audio engine, 1RU. Lawo quotes 220 W and 7 kg.", source: "https://lawo.com/a__uhd-core/" }),
+  // ---- Klark Teknik
+  g({ brand: "Klark Teknik", name: "DN9650", ru: 1, watts: 50, kg: 5.1, kind: kind("audio"), note: `Network bridge. Under 50 W. 3 x AES50 etherCON and 1 control port. ${SIDES}`, source: "https://www.fullcompass.com/common/files/23782-KlarkTeknikDN9650Brochure.pdf", ports: [...run("ethernet", "io", "rear", 3, "AES50"), ...run("ethernet", "io", "rear", 1, "Control")] }),
+  // ---- Midas
+  g({ brand: "Midas", name: "DL16", ru: 2, watts: 0, kg: 0, kind: kind("audio"), note: `16 mic in and 8 line out. The sheets give no weight or power draw. ${SIDES}`, source: "https://www.markertek.com/Attachments/Specifications/Midas/DL16-Specifications.pdf", ports: [...run("xlr", "in", "rear", 16, "In"), ...run("xlr", "out", "rear", 8, "Out")] }),
+
+  // ---- Christie
+  g({ brand: "Christie", name: "Spyder-S", ru: 1, watts: 0, kg: 3.85, kind: kind("video"), note: "Compositor, 43.94 mm high, up to 3.85 kg. The sheet gives no power figure here.", source: "https://www.christiedigital.com/globalassets/resources/public/spyder-s-data-sheet.pdf" }),
+  // ---- AJA
+  g({ brand: "AJA", name: "KUMO 1616-12G", ru: 1, watts: 0, kg: 0, kind: kind("video"), note: "16 x 16 12G-SDI router. The sheets I found gave no weight or power for this model.", source: "https://www.fullcompass.com/prod/547384-aja-kumo-1616-12g-compact-16x16-12g-sdi-router", ports: [...run("sdi", "in", "rear", 16, "In"), ...run("sdi", "out", "rear", 16, "Out")] }),
+  g({ brand: "AJA", name: "KUMO 3232-12G", ru: 2, watts: 20, kg: 2.1, kind: kind("video"), note: "32 x 32 12G-SDI router. 20 W typical on an external supply.", source: "https://www.markertek.com/Attachments/Specifications/AJAVIDEO/KUMO 3232-12G-Specifications.pdf", ports: [...run("sdi", "in", "rear", 32, "In"), ...run("sdi", "out", "rear", 32, "Out")] }),
+  // ---- Roland
+  g({ brand: "Roland", name: "V-1200HD", ru: 3, watts: 0, kg: 9, kind: kind("video"), note: "2 M/E video switcher, EIA 3U. The sheets give no power draw. Discontinued.", source: "https://proav.roland.com/products/v-1200hd" }),
+  // ---- Colorlight
+  g({ brand: "Colorlight", name: "Z6 Pro", ru: 2, watts: 150, kg: 9.64, kind: kind("video"), note: "LED controller with four 10G fibre outputs. Rated 150 W with all cards fitted.", source: "https://led-mall.com/specifications/Z6_PRO-Specification_V1.2.pdf" }),
+  // ---- Megapixel VR
+  g({ brand: "Megapixel VR", name: "HELIOS", ru: 1, watts: A230(3), kg: 5.7, kind: kind("video"), note: "LED processing platform with redundant supplies. Rated 3 A, so watts here is that rating at 230 V and real draw will be lower.", source: "https://cdn01.4wall.com/cms/rentals/files/f63616c4b2b813.pdf" }),
+  // ---- disguise
+  g({ brand: "disguise", name: "vx 2", ru: 4, watts: 600, kg: 16.5, kind: kind("video"), note: "178 mm high. The maker lists 600 VA at 240 V as the maximum.", source: "https://www.disguise.one/media/9055/spec_sheets_vx2.pdf" }),
+  g({ brand: "disguise", name: "vx 2+", ru: 4, watts: 655, kg: 14.4, kind: kind("video"), note: "178 mm high. Peak power 655 W.", source: "https://disguise.one/sites/default/files/2023-11/Product_Disguise%20VX%202+%20Spec%20Sheet.pdf" }),
+  g({ brand: "disguise", name: "gx 3", ru: 4, watts: 700, kg: 17.7, kind: kind("video"), note: "Peak power 700 W with a powerCON TRUE1 input.", source: "https://disguise.one/sites/default/files/2025-04/Disguise%20GX%203%20spec%20sheet.pdf" }),
+  g({ brand: "disguise", name: "EX 3+", ru: 2, watts: 332, kg: 11.5, kind: kind("video"), note: "Peak power 332 W with a powerCON TRUE1 input.", source: "https://www.disguise.one/sites/default/files/2024-05/EX%203%2B%20technical%20specs_1.pdf" }),
+  g({ brand: "disguise", name: "EX 3", ru: 2, watts: 485, kg: 0, kind: kind("video"), note: "2U rack mount. The sheet lists 485 W. Its weight line is unclear, so enter yours.", source: "https://www.disguise.one/sites/default/files/2024-04/Products_Disguise%20EX%203%20specs%20and%20playback.pdf" }),
+  // ---- Extron
+  g({ brand: "Extron", name: "DTP CrossPoint 108 4K", ru: 2, watts: 0, kg: 5, kind: kind("video"), note: "10 x 8 presentation matrix switcher, 88 mm high. Weight is approximate and the page gives no power draw.", source: "https://creationnetworks.net/products/extron-dtp-crosspoint-108-4k-10x8-4k-60-hdmi-to-dtp-presentation-matrix-switcher" }),
+
+  // ---- Ubiquiti
+  g({ brand: "Ubiquiti", name: "UniFi USW-Pro-48-PoE", ru: 1, watts: 60, kg: 6.26, kind: kind("network"), note: "48 x 1G (40 PoE+, 8 PoE++) and 4 x SFP+. 60 W without PoE output, 600 W PoE budget. Weight is 13.8 lb from a reseller listing.", source: "https://mx.store.ui.com/products/usw-pro-48-poe", ports: [...run("ethernet", "io", "front", 48, "RJ45"), ...run("fibre", "io", "front", 4, "SFP+")] }),
+  g({ brand: "Ubiquiti", name: "UniFi USW-48-PoE", ru: 1, watts: 45, kg: 4.52, kind: kind("network"), note: "48 x 1G and 4 x SFP, 195 W PoE budget. 45 W without PoE output.", source: "https://telecom-shop.rt.ru/public/product/647/files/USW48POE_EN.html", ports: [...run("ethernet", "io", "front", 48, "RJ45"), ...run("fibre", "io", "front", 4, "SFP")] }),
+  g({ brand: "Ubiquiti", name: "UniFi US-24", ru: 1, watts: 24, kg: 2.6, kind: kind("network"), note: "Managed 24-port switch. Maximum 24 W, weight with the rack brackets.", source: "https://dl.ubnt.com/qsg/US-24_US-48/US-24_US-48_EN.html" }),
+  // ---- Luminex
+  g({ brand: "Luminex", name: "GigaCore 30i", ru: 1, watts: 50, kg: 4.56, kind: kind("network"), note: "24 x RJ45 and 6 x SFP+. 50 W without PoE, up to 1050 W with PoE and both supplies. Weight is with one 100 W supply.", source: "https://luminex.be/?p=14442", ports: [...run("ethernet", "io", "front", 24, "RJ45"), ...run("fibre", "io", "front", 6, "SFP+")] }),
+  g({ brand: "Luminex", name: "GigaCore 16Xt", ru: 1, watts: 30, kg: 3, kind: kind("network"), note: `12 etherCON ports. 30 W, or 180 W with PoE. Discontinued. ${SIDES}`, source: "https://shop.solotech.com/products/luminex-gigacore-16xt-network-switch", ports: run("ethernet", "io", "front", 12, "etherCON") }),
+  g({ brand: "Luminex", name: "GigaCore S30-I", ru: 1, watts: 0, kg: 3.36, kind: kind("network"), note: "Preliminary sheet, 24 RJ45 and 6 SFP, 300 W PoE budget. No power draw is given.", source: "https://www.luminex.be/wp-content/uploads/2026/06/Product-specification-sheet-GigaCore-S30-I-v1.0.1.pdf" }),
+
+  // ---- ETC
+  g({ brand: "ETC", name: "Eos Apex Processor", ru: 2, watts: 0, kg: 0, kind: kind("lighting"), note: "2U rack-mount Eos processor, 24,576 outputs. The sheet text I could read gave no weight or power.", source: "https://www.fullcompass.com/common/files/63016-ApexProcessorDatasheet.pdf" }),
+  // ---- Enttec
+  g({ brand: "Enttec", name: "Datagate MK2", ru: 1, watts: 0, kg: 0, kind: kind("lighting"), note: `8 bi-directional RDM DMX ports and 1 Ethernet. 1U. The listing gives no weight or power. ${SIDES}`, source: "https://www.fullcompass.com/prod/236228-enttec-datagate-mk2-dmx-network-management-device-8-bi-directional-dmx-ports-and-ethernet-port", ports: [...run("dmx", "io", "rear", 8, "DMX"), ...run("ethernet", "io", "rear", 1, "Net")] }),
+  g({ brand: "Enttec", name: "Storm 24", ru: 1, watts: 0, kg: 0, kind: kind("lighting"), note: "24 universes of DMX on RJ45 outputs, 1U. The listing gives no weight or power.", source: "https://www.fullcompass.com/prod/512688-enttec-storm-24-ethernet-to-dmx512-converter", ports: run("dmx", "out", "rear", 24, "DMX") }),
+
+  // ---- Furman
+  g({ brand: "Furman", name: "M-8x2", ru: 1, watts: 0, kg: 2.2, kind: kind("power"), note: "15 A conditioner, 8 rear and 1 front outlet. Passes power through, so leave watts at 0.", source: "https://cdn.shopify.com/s/files/1/0884/1006/3168/files/m-8x_datasheet.pdf" }),
+  g({ brand: "Furman", name: "M-8Lx", ru: 1, watts: 0, kg: 2.7, kind: kind("power"), note: "15 A conditioner with two rack lights. Passes power through, so leave watts at 0.", source: "https://cdn.shopify.com/s/files/1/0884/1006/3168/files/m-8x_datasheet.pdf" }),
+  g({ brand: "Furman", name: "PS-8R", ru: 1, watts: 0, kg: 2.7, kind: kind("power"), note: "15 A conditioner and 3-step sequencer. Passes power through, so leave watts at 0.", source: "https://www.bhphotovideo.com/c/product/122766-REG/Furman_PS_8R_PS_8R_8_Outlet_Power_Conditioner.html" }),
+  // ---- Tripp Lite
+  g({ brand: "Tripp Lite", name: "PDU1215", ru: 1, watts: 0, kg: 2.4, kind: kind("power"), note: "1U PDU, 13 outlets, 1.8 kW at 120 V. Passes power through, so leave watts at 0.", source: "https://www.eaton.com/mx/es-mx/skuPage.PDU1215.html" }),
+
+  // ---- Middle Atlantic
+  g({ brand: "Middle Atlantic", name: "U1V vented shelf", ru: 1, watts: 0, kg: 0, kind: kind("panel"), note: "1RU vented utility shelf, 35 lb load. The page gives no shelf weight.", source: "https://www.bhphotovideo.com/c/product/970623-REG/middle_atlantic_u1v_universal_vented_rack.html/overview" }),
+  g({ brand: "Middle Atlantic", name: "U2V vented shelf", ru: 2, watts: 0, kg: 0, kind: kind("panel"), note: "2RU vented shelf, 50 lb load. The maker gives no shelf weight.", source: "https://www.bhphotovideo.com/c/product/623132-REG/Middle_Atlantic_U2V_U2V_Vented_Universal_Rackshelf.html" }),
+  g({ brand: "Middle Atlantic", name: "UFA-14.5 small device shelf", ru: 1, watts: 0, kg: 0, kind: kind("panel"), note: "1RU shelf, 25 lb load. The page gives no shelf weight.", source: "https://www.adorama.com/middle-atlantic-ufa-14-5-1ru-small-device-rackshelf/p/mdufa145" }),
 ];
 
