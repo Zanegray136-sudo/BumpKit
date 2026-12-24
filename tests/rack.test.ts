@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { addBlanks, addItem, addRack, duplicateItem, duplicateRack, emptyRacks, fits, freeUnits, heavyToBottom, moveItem, nudgeItem, packRack, parseRacks, patchItem, patchRack, rackChecks, rackCsv, rackLibrary, rackSummary, rackTotals, removeItem, removeRack, type RackDef } from "../src/utils/rack";
+import { patchPanelDef, patchPort, removePorts, connect, type PortRef } from "../src/utils/rack";
+import { flowCsv, panelCsv, panelRows, signalFlows } from "../src/utils/rackFlow";
 import { cleanShow } from "../src/utils/show";
 import { rackGear, e2Config, e2Standard } from "../src/data/rackGear";
 
@@ -372,5 +374,68 @@ describe("half-width gear", () => {
     expect(d.racks.racks[0].items.map((i) => `${i.slot}${i.side}`).join()).toBe("1L,1R");
     expect(rackGear.filter((g) => g.half).length >= 5).toBe(true);
     expect(rackLibrary.some((g) => g.half)).toBe(true);
+  });
+});
+
+describe("patch panels and signal flow", () => {
+  const dev = (name: string, dir: "in" | "out"): RackDef => ({ ...def(name, 1), ports: [{ id: "p1", name: dir === "out" ? "Out 1" : "In 1", type: "xlr", dir, face: "rear" }] });
+  const setup = () => {
+    let { r, id } = start();
+    const a = addItem(r, id, dev("Stage box", "out"));
+    const p = addItem(a.racks, id, patchPanelDef("xlr", 24));
+    const c = addItem(p.racks, id, dev("Console", "in"));
+    return { r: c.racks, id, a: a.id, p: p.id, c: c.id };
+  };
+  const ref = (rack: string, item: string, port: string): PortRef => ({ rack, item, port });
+  it("builds jacks that pass front to back and survive saving", () => {
+    const d = patchPanelDef("xlr", 24);
+    expect(d.ru).toBe(1);
+    expect(patchPanelDef("ethernet", 48).ru).toBe(2);
+    expect((d.ports ?? []).length).toBe(48);
+    expect(new Set((d.ports ?? []).map((x) => x.id)).size).toBe(48);
+    const { r, id, p } = setup();
+    const back = parseRacks(JSON.parse(JSON.stringify(r)));
+    expect(back.racks[0].items.find((i) => i.id === p)?.ports.find((x) => x.id === "f3")?.through).toBe("r3");
+    expect(id.length > 0).toBe(true);
+  });
+  it("labels a jack on both sides and removes both sides together", () => {
+    const { r, id, p } = setup();
+    const l = patchPort(r, id, p, "f5", { label: "Kick" });
+    const jacks = l.racks[0].items.find((i) => i.id === p)!.ports;
+    expect(jacks.find((x) => x.id === "f5")?.label).toBe("Kick");
+    expect(jacks.find((x) => x.id === "r5")?.label).toBe("Kick");
+    const gone = removePorts(l, id, p, ["f5"]).racks[0].items.find((i) => i.id === p)!.ports;
+    expect(gone.some((x) => x.id === "r5")).toBe(false);
+    expect(gone.length).toBe(46);
+  });
+  it("traces a run through a patch panel in signal order", () => {
+    const { r, id, a, p, c } = setup();
+    let x = patchPort(r, id, p, "f5", { label: "Kick" });
+    x = connect(x, ref(id, a, "p1"), ref(id, p, "r5")).racks;
+    x = connect(x, ref(id, p, "f5"), ref(id, c, "p1")).racks;
+    const flows = signalFlows(x);
+    expect(flows.length).toBe(1);
+    expect(flows[0].from.endsWith("Stage box / Out 1")).toBe(true);
+    expect(flows[0].to.endsWith("Console / In 1")).toBe(true);
+    expect(flows[0].via.length).toBe(1);
+    expect(flows[0].via[0].includes("Kick")).toBe(true);
+    expect(flows[0].cables.length).toBe(2);
+    expect(flows[0].note).toBe("");
+    // starting the other way round gives the same run
+    const rev = signalFlows({ ...x, cables: [...x.cables].reverse() });
+    expect(rev[0].from).toBe(flows[0].from);
+    expect(flowCsv(x).split("\r\n").length).toBe(2);
+  });
+  it("lists panel jacks with what is plugged in, and flags a dead end", () => {
+    const { r, id, a, p } = setup();
+    const x = connect(patchPort(r, id, p, "f2", { label: "Snare" }), ref(id, a, "p1"), ref(id, p, "r2")).racks;
+    const rows = panelRows(x);
+    expect(rows.length).toBe(24);
+    const row = rows.find((q) => q.jack === "2")!;
+    expect(row.label).toBe("Snare");
+    expect(row.rear.includes("Stage box")).toBe(true);
+    expect(row.front).toBe("");
+    expect(signalFlows(x)[0].note.includes("nothing behind")).toBe(true);
+    expect(panelCsv(x).split("\r\n").length).toBe(25);
   });
 });

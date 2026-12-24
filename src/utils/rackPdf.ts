@@ -1,3 +1,4 @@
+import { panelRows, signalFlows } from "./rackFlow";
 import { cableRows, cableSummary } from "./rackCables";
 import { itemsTopDown, rackKinds, rackSummary, rackTotals, type RackKind, type RackOptions, type Racks } from "./rack";
 
@@ -144,6 +145,14 @@ export async function downloadRackPdf(r: Racks, showName: string, fileBase: stri
   if (cables.length) {
     table("Patch cables", [{ t: "Label", w: 18 }, { t: "Type", w: 30 }, { t: "From", w: 80 }, { t: "To", w: 80 }, { t: "Run m", w: 14, right: true }, { t: "Cable m", w: 16, right: true }], cables.map((c) => [c.label, c.type, c.from, c.to, String(c.run), String(c.length)]));
     table("Cables to pack", [{ t: "Type", w: 50 }, { t: "Length m", w: 24, right: true }, { t: "Qty", w: 16, right: true }], cableSummary(r).map((c) => [c.type, String(c.length), String(c.qty)]));
+  }
+  const flows = signalFlows(r);
+  if (flows.length) {
+    table("Signal flow", [{ t: "#", w: 8 }, { t: "Signal", w: 24 }, { t: "From", w: 80 }, { t: "Via patch panel", w: 60 }, { t: "To", w: 80 }, { t: "Cables", w: 30 }, { t: "Check", w: 40 }], flows.map((f) => [String(f.n), f.type.split(" ")[0], f.from, f.via.join(" > "), f.to, f.cables.join(" > "), f.note]));
+  }
+  const panels = panelRows(r);
+  if (panels.length) {
+    table("Patch panel labels", [{ t: "Rack", w: 30 }, { t: "Panel", w: 40 }, { t: "Jack", w: 12 }, { t: "Label", w: 36 }, { t: "Front goes to", w: 80 }, { t: "Back goes to", w: 80 }], panels.map((p) => [p.rack, p.panel, p.jack, p.label, p.front, p.rear]));
   }
   doc.save(`${fileBase}-racks.pdf`);
 }

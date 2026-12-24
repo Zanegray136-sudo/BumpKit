@@ -30,7 +30,7 @@ export const portTypes: { id: PortType; label: string; colour: string }[] = [
   { id: "other", label: "Other", colour: "#e4e4e7" },
 ];
 export type PortDir = "in" | "out" | "io";
-export type Port = { id: string; name: string; type: PortType; dir: PortDir; face: "front" | "rear" };
+export type Port = { id: string; name: string; type: PortType; dir: PortDir; face: "front" | "rear"; /** a patch panel jack: the id of the connector on the other face that it passes straight through to */ through?: string; /** what the jack is used for, such as "Kick in" */ label?: string };
 export type PortRef = { rack: string; item: string; port: string };
 export type RackCable = { id: string; from: PortRef; to: PortRef; label: string };
 
@@ -82,7 +82,14 @@ function cleanDef(raw: unknown): CleanDef | null {
     const q = p as Record<string, unknown>;
     let id = str(q.id, 40) || uid("p");
     while (ports.some((x) => x.id === id)) id = uid("p");
-    ports.push({ id, name: str(q.name, 30), type: typeOf(q.type), dir: q.dir === "in" || q.dir === "out" ? q.dir : "io", face: q.face === "front" ? "front" : "rear" });
+    const label = str(q.label, 30);
+    ports.push({ id, name: str(q.name, 30), type: typeOf(q.type), dir: q.dir === "in" || q.dir === "out" ? q.dir : "io", face: q.face === "front" ? "front" : "rear", ...(typeof q.through === "string" && q.through ? { through: str(q.through, 40) } : {}), ...(label ? { label } : {}) });
+  }
+  // A through link only counts when both jacks point at each other.
+  for (const p of ports) {
+    if (!p.through) continue;
+    const o = ports.find((x) => x.id === p.through);
+    if (!o || o.through !== p.id || o.face === p.face) delete p.through;
   }
   const source = str(o.source, 300);
   return { name, ...(o.half === true ? { half: true } : {}), brand: str(o.brand, 40), ru: Math.round(num(o.ru, 1, 42, 1)), watts: Math.round(num(o.watts, 0, 20000, 0)), kg: r1(num(o.kg, 0, 500, 0)), kind: kindOf(o.kind), note: str(o.note, 300), ports, ...(source ? { source } : {}) };
@@ -404,12 +411,57 @@ export function addPorts(r: Racks, rackId: string, itemId: string, spec: PortSpe
   }));
 }
 
-export function patchPort(r: Racks, rackId: string, itemId: string, portId: string, patch: Partial<Pick<Port, "name" | "type" | "dir" | "face">>): Racks {
-  return mapRack(r, rackId, (k) => ({ ...k, items: k.items.map((i) => (i.id !== itemId ? i : { ...i, ports: i.ports.map((p) => (p.id === portId ? { ...p, ...patch, name: (patch.name ?? p.name).slice(0, 30), type: typeOf(patch.type ?? p.type) } : p)) })) }));
+export function patchPort(r: Racks, rackId: string, itemId: string, portId: string, patch: Partial<Pick<Port, "name" | "type" | "dir" | "face" | "label">>): Racks {
+  return mapRack(r, rackId, (k) => ({
+    ...k,
+    items: k.items.map((i) => {
+      if (i.id !== itemId) return i;
+      const cur = i.ports.find((p) => p.id === portId);
+      return {
+        ...i,
+        ports: i.ports.map((p) => {
+          // A patch panel jack and the one behind it share a label and a type, so the panel always reads the same from both sides.
+          const twin = cur?.through === p.id;
+          if (p.id !== portId && !twin) return p;
+          const next = { ...p, ...(p.id === portId ? { name: (patch.name ?? p.name).slice(0, 30), dir: patch.dir ?? p.dir, face: patch.face ?? p.face } : {}), type: typeOf(patch.type ?? p.type) } as Port;
+          if (patch.label !== undefined) {
+            const l = patch.label.slice(0, 30);
+            if (l) next.label = l;
+            else delete next.label;
+          }
+          return next;
+        }),
+      };
+    }),
+  }));
 }
 
 export const removePorts = (r: Racks, rackId: string, itemId: string, portIds: string[]): Racks =>
-  pruneCables(mapRack(r, rackId, (k) => ({ ...k, items: k.items.map((i) => (i.id !== itemId ? i : { ...i, ports: i.ports.filter((p) => !portIds.includes(p.id)) })) })));
+  pruneCables(
+    mapRack(r, rackId, (k) => ({
+      ...k,
+      items: k.items.map((i) => {
+        if (i.id !== itemId) return i;
+        // Taking out one side of a patch panel jack takes out the other.
+        const gone = new Set(portIds);
+        for (const p of i.ports) if (gone.has(p.id) && p.through) gone.add(p.through);
+        return { ...i, ports: i.ports.filter((p) => !gone.has(p.id)) };
+      }),
+    }))
+  );
+
+/** A patch panel: every jack has a front and a back connector joined straight through. Name each jack once and it reads the same from both sides. */
+export function patchPanelDef(type: PortType, count: number, name = ""): RackDef {
+  const n = Math.max(1, Math.min(64, Math.round(count)));
+  const ru = Math.max(1, Math.ceil(n / 24));
+  const label = portTypes.find((t) => t.id === type)?.label.split(" ")[0] ?? "";
+  const ports: Port[] = [];
+  for (let x = 1; x <= n; x++) {
+    ports.push({ id: `f${x}`, name: String(x), type, dir: "io", face: "front", through: `r${x}` });
+    ports.push({ id: `r${x}`, name: String(x), type, dir: "io", face: "rear", through: `f${x}` });
+  }
+  return { name: name || `Patch panel ${n} ${label}`, brand: "", ru, watts: 0, kg: 0, kind: "panel", note: `Generic labelled patch panel, ${n} jacks, ${ru}U. Each jack passes straight through from front to back.`, ports };
+}
 
 /** Joins two free connectors of the same type. `error` says why not when the id is empty. */
 export function connect(r: Racks, a: PortRef, b: PortRef): { racks: Racks; id: string; error: string } {
@@ -531,6 +583,13 @@ const g = (name: string, ru: number, kind: RackKind, note = ""): RackDef => ({ n
 
 /** Plain gear by type and height. Watts and weight start empty: fill them in from the maker's sheet for the gear you have. */
 export const rackLibrary: RackDef[] = [
+  patchPanelDef("xlr", 24),
+  patchPanelDef("xlr", 48),
+  patchPanelDef("ethernet", 24),
+  patchPanelDef("ethernet", 48),
+  patchPanelDef("sdi", 16),
+  patchPanelDef("dmx", 24),
+  patchPanelDef("speakon", 8),
   g("Blank panel 1U", 1, "panel"),
   g("Blank panel 2U", 2, "panel"),
   g("Blank panel 3U", 3, "panel"),

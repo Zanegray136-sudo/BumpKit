@@ -195,7 +195,22 @@ export default function RackPatch({ r, commit, edit, flash, selRack, selItem, on
               <button type="button" className="btn-primary w-full !py-1.5 text-sm" onClick={() => commit(addPorts(r, selRack, item.id, spec))}>
                 Add {spec.count} connector{spec.count === 1 ? "" : "s"}
               </button>
-              {item.ports.length > 0 && (
+              {item.ports.some((p) => p.through) && (
+                <div>
+                  <h3 className="mb-1 text-xs font-medium text-zinc-300">Patch panel labels</h3>
+                  <p className="mb-1 text-xs text-zinc-500">Each label shows on the front and the back of the jack, and in the signal flow export.</p>
+                  <ul className="max-h-64 space-y-1 overflow-y-auto pr-1">
+                    {item.ports.filter((p) => p.through && p.face === "front").map((p) => (
+                      <li key={p.id} className="flex items-center gap-1 text-xs">
+                        <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: portTypes.find((t) => t.id === p.type)?.colour }} />
+                        <span className="w-6 shrink-0 text-right tabular-nums text-zinc-400">{p.name}</span>
+                        <input className="input !py-0.5 text-xs" aria-label={`Label for jack ${p.name}`} placeholder="Label" maxLength={30} value={p.label ?? ""} onChange={(e) => edit(patchPort(r, selRack, item.id, p.id, { label: e.target.value }), `pl${p.id}`)} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {item.ports.length > 0 && !item.ports.some((p) => p.through) && (
                 <ul className="max-h-56 space-y-1 overflow-y-auto pr-1">
                   {item.ports.map((p) => (
                     <li key={p.id} className="flex items-center gap-1 text-xs">

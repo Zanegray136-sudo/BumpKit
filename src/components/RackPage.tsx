@@ -19,7 +19,9 @@ import {
   nudgeItem,
   packRack,
   patchItem,
+  patchPanelDef,
   patchRack,
+  portTypes,
   rackChecks,
   rackCsv,
   rackHeights,
@@ -31,11 +33,13 @@ import {
   saveRacks,
   type RackCheck,
   type RackDef,
+  type PortType,
   type RackKind,
   type Racks,
 } from "../utils/rack";
 import { downloadRackPdf } from "../utils/rackPdf";
 import { cableCsv } from "../utils/rackCables";
+import { flowCsv, panelCsv, panelRows, signalFlows } from "../utils/rackFlow";
 
 type Tab = "racks" | "build" | "patch" | "power" | "exports";
 const small = "!px-2.5 !py-1.5 text-sm";
@@ -505,14 +509,47 @@ export default function RackPage() {
     </li>
   );
 
+  const flows = signalFlows(r);
   const exportsStep = (
     <section className="panel !p-3" aria-label="Exports">
       <p className="mb-3 text-sm text-zinc-400">Everything here is made from what is in your racks now. Nothing leaves your browser.</p>
       <ul className="space-y-2">
         {exportRow("PDF pack", "One page for each rack with a drawing to scale and the item list, then the power and weight table and a packing summary.", !hasItems, () => void downloadRackPdf(r, showName, base, opts))}
         {exportRow("Cable list (CSV)", "Every patch cable with where it goes, its type and the length to cut or pack.", r.cables.length === 0, () => download(cableCsv(r), `${base}-rack-cables`))}
+        {exportRow("Signal flow (CSV)", "Every run from where it starts to where it ends, with the patch panel jacks and cables it passes through.", r.cables.length === 0, () => download(flowCsv(r), `${base}-signal-flow`))}
+        {exportRow("Patch panel labels (CSV)", "Each jack on every patch panel with its label and what is plugged into the front and the back. For printing labels.", panelRows(r).length === 0, () => download(panelCsv(r), `${base}-patch-panels`))}
         {exportRow("Rack list (CSV)", "Every item in every rack from the top down, with its units, watts and weight.", !hasItems, () => download(rackCsv(r), `${base}-racks`))}
       </ul>
+      {flows.length > 0 && (
+        <div className="mt-4">
+          <h3 className="mb-1 text-sm font-medium text-zinc-100">Signal flow ({flows.length} run{flows.length === 1 ? "" : "s"})</h3>
+          <div className="overflow-x-auto rounded-lg border border-zinc-800">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-zinc-900 text-zinc-400">
+                <tr>
+                  <th className="px-2 py-1.5">#</th>
+                  <th className="px-2 py-1.5">From</th>
+                  <th className="px-2 py-1.5">Via</th>
+                  <th className="px-2 py-1.5">To</th>
+                  <th className="px-2 py-1.5">Check</th>
+                </tr>
+              </thead>
+              <tbody>
+                {flows.slice(0, 60).map((f) => (
+                  <tr key={f.n} className="border-t border-zinc-800 align-top">
+                    <td className="px-2 py-1.5 tabular-nums text-zinc-500">{f.n}</td>
+                    <td className="px-2 py-1.5 text-zinc-200">{f.from}</td>
+                    <td className="px-2 py-1.5 text-zinc-400">{f.via.join(" > ") || "direct"}</td>
+                    <td className="px-2 py-1.5 text-zinc-200">{f.to}</td>
+                    <td className="px-2 py-1.5 text-amber-400">{f.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {flows.length > 60 && <p className="mt-1 text-xs text-zinc-500">Showing the first 60. The downloads have all of them.</p>}
+        </div>
+      )}
       <p className="mt-3 text-xs text-zinc-500">The Gear list page can add everything in your racks too: open it and use Add from racks.</p>
     </section>
   );
@@ -581,6 +618,7 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
   const [kind, setKind] = useState<"all" | RackKind>("all");
   const blank = { name: "", brand: "", ru: 1, watts: 0, kg: 0, kind: "other" as RackKind, note: "", half: false };
   const [f, setF] = useState(blank);
+  const [pp, setPp] = useState<{ type: PortType; count: number }>({ type: "xlr", count: 24 });
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const match = (d: RackDef) => (kind === "all" || d.kind === kind) && words.every((w) => `${d.name} ${d.brand}`.toLowerCase().includes(w));
   const searching = words.length > 0 || kind !== "all";
@@ -691,6 +729,26 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
       </details>
       <details className="rounded-lg border border-zinc-800 p-2">
         <summary className="cursor-pointer text-sm text-zinc-300">Add your own</summary>
+        <div className="mt-2 flex flex-wrap items-end gap-2 rounded border border-zinc-800 p-2">
+          <p className="w-full text-xs text-zinc-400">Labelled patch panel</p>
+          <label className="text-xs text-zinc-400">
+            Connector
+            <select className="input mt-0.5" value={pp.type} onChange={(e) => setPp({ ...pp, type: e.target.value as PortType })}>
+              {portTypes.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs text-zinc-400">
+            Jacks
+            <input className="input mt-0.5 !w-20" type="number" min={1} max={64} value={pp.count} onChange={(e) => setPp({ ...pp, count: Math.max(1, Math.min(64, Number(e.target.value) || 1)) })} />
+          </label>
+          <button type="button" className="btn !py-1.5 text-sm" onClick={() => onAdd(patchPanelDef(pp.type, pp.count))}>
+            Add panel
+          </button>
+        </div>
         <div className="mt-2 space-y-2">
           <input className="input w-full" placeholder="Name" aria-label="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           <input className="input w-full" placeholder="Brand (optional)" aria-label="Brand" value={f.brand} onChange={(e) => setF({ ...f, brand: e.target.value })} />
