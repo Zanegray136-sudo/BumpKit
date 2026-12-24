@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { addBlanks, addItem, addRack, duplicateItem, duplicateRack, emptyRacks, fits, freeUnits, heavyToBottom, moveItem, nudgeItem, packRack, parseRacks, patchItem, patchRack, rackChecks, rackCsv, rackLibrary, rackSummary, rackTotals, removeItem, removeRack, type RackDef } from "../src/utils/rack";
 import { cleanShow } from "../src/utils/show";
+import { rackGear } from "../src/data/rackGear";
 
 const def = (name: string, ru: number, watts = 0, kg = 0): RackDef => ({ name, brand: "", ru, watts, kg, kind: "audio", note: "" });
 const start = () => {
@@ -259,5 +260,36 @@ describe("3D scene and cable lengths", () => {
     const near = pr.project([eye[0] * 0.5 + cam.target[0] * 0.5, eye[1] * 0.5 + cam.target[1] * 0.5, eye[2] * 0.5 + cam.target[2] * 0.5])!;
     expect(near.z < mid.z).toBe(true);
     expect(pr.project([eye[0] * 2, eye[1] * 2, eye[2] * 2])).toBe(null);
+  });
+});
+
+describe("branded rack gear", () => {
+  it("has a source for every item, sensible sizes and no duplicates", () => {
+    const keys = new Set<string>();
+    expect(rackGear.length > 20).toBe(true);
+    for (const d of rackGear) {
+      expect((d.source ?? "").startsWith("https://")).toBe(true);
+      expect(d.brand.length > 0 && d.name.length > 0).toBe(true);
+      expect(d.ru >= 1 && d.ru <= 12).toBe(true);
+      expect(d.watts >= 0 && d.watts <= 20000).toBe(true);
+      expect(d.kg >= 0 && d.kg <= 100).toBe(true);
+      const key = `${d.brand} ${d.name}`;
+      expect(keys.has(key)).toBe(false);
+      keys.add(key);
+      const ports = d.ports ?? [];
+      expect(ports.length <= 128).toBe(true);
+      expect(new Set(ports.map((p) => p.id)).size).toBe(ports.length);
+    }
+  });
+  it("can be added to a rack with its connectors", () => {
+    const ulxd = rackGear.find((d) => d.name === "ULXD4Q")!;
+    const a = addRack(emptyRacks(), "A", 12);
+    const r = addItem(a.racks, a.id, ulxd);
+    expect(r.racks.racks[0].items[0].ports.length).toBe(6);
+    expect(r.racks.racks[0].items[0].source).toBe(ulxd.source);
+    const rio = rackGear.find((d) => d.name === "Rio3224-D2")!;
+    expect(rio.ru).toBe(5);
+    const mixed = addItem(r.racks, a.id, rio);
+    expect(mixed.id === "").toBe(false);
   });
 });

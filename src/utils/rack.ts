@@ -35,7 +35,7 @@ export type PortRef = { rack: string; item: string; port: string };
 export type RackCable = { id: string; from: PortRef; to: PortRef; label: string };
 
 /** Something that can go in a rack. Watts and weight are left at 0 until someone fills them in from the maker's sheet. */
-export type RackDef = { name: string; brand: string; ru: number; watts: number; kg: number; kind: RackKind; note: string; /** connectors on the front or back, for patch cables */ ports?: Port[] };
+export type RackDef = { name: string; brand: string; ru: number; watts: number; kg: number; kind: RackKind; note: string; /** connectors on the front or back, for patch cables */ ports?: Port[]; /** where the figures came from, for gear in the built-in library */ source?: string };
 export type RackItem = RackDef & { ports: Port[]; id: string; /** the lowest rack unit it fills, counted from the bottom (1 is the bottom) */ slot: number };
 export type Rack = {
   id: string;
@@ -81,7 +81,8 @@ function cleanDef(raw: unknown): CleanDef | null {
     while (ports.some((x) => x.id === id)) id = uid("p");
     ports.push({ id, name: str(q.name, 30), type: typeOf(q.type), dir: q.dir === "in" || q.dir === "out" ? q.dir : "io", face: q.face === "front" ? "front" : "rear" });
   }
-  return { name, brand: str(o.brand, 40), ru: Math.round(num(o.ru, 1, 42, 1)), watts: Math.round(num(o.watts, 0, 20000, 0)), kg: r1(num(o.kg, 0, 500, 0)), kind: kindOf(o.kind), note: str(o.note, 200), ports };
+  const source = str(o.source, 300);
+  return { name, brand: str(o.brand, 40), ru: Math.round(num(o.ru, 1, 42, 1)), watts: Math.round(num(o.watts, 0, 20000, 0)), kg: r1(num(o.kg, 0, 500, 0)), kind: kindOf(o.kind), note: str(o.note, 300), ports, ...(source ? { source } : {}) };
 }
 
 /** Reads saved racks. Anything that does not fit in its rack is dropped, so a hand-edited file cannot overlap. */

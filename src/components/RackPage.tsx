@@ -1,3 +1,4 @@
+import { rackGear } from "../data/rackGear";
 import { useEffect, useMemo, useRef, useState } from "react";
 import LightingSidebar, { type LightingStep } from "./LightingSidebar";
 import RackElevation from "./RackElevation";
@@ -575,13 +576,19 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const match = (d: RackDef) => (kind === "all" || d.kind === kind) && words.every((w) => `${d.name} ${d.brand}`.toLowerCase().includes(w));
   const shown = rackLibrary.filter(match);
+  const brands = [...new Set(rackGear.filter(match).map((d) => d.brand))].sort((a, b) => a.localeCompare(b));
   const mine = gear.map((d, i) => ({ d, i })).filter((x) => match(x.d));
-  const row = (d: RackDef, key: string, forget?: () => void) => (
+  const row = (d: RackDef, key: string, forget?: () => void, grouped = false) => (
     <li key={key} className="flex items-center gap-1">
       <button type="button" className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded px-1.5 py-1 text-left text-sm hover:bg-zinc-800" onClick={() => onAdd(d)} title={`Add ${d.name}`}>
-        <span className="truncate text-zinc-200">{d.brand ? `${d.brand} ${d.name}` : d.name}</span>
+        <span className="truncate text-zinc-200">{d.brand && !grouped ? `${d.brand} ${d.name}` : d.name}</span>
         <span className="shrink-0 text-xs text-zinc-500">{d.ru}U</span>
       </button>
+      {d.source && (
+        <a className="px-1 text-xs text-zinc-500 hover:text-zinc-100" href={d.source} target="_blank" rel="noreferrer" aria-label={`Maker's figures for ${d.name}`} title="Where these figures came from">
+          ⓘ
+        </a>
+      )}
       {forget && (
         <button type="button" className="px-1 text-xs text-zinc-500 hover:text-zinc-100" aria-label={`Remove ${d.name} from my gear`} onClick={forget}>
           ✕
@@ -609,6 +616,12 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
             <ul>{mine.map((x) => row(x.d, `m${x.i}`, () => onForget(x.i)))}</ul>
           </section>
         )}
+        {brands.map((b) => (
+          <section key={b}>
+            <h3 className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">{b}</h3>
+            <ul>{rackGear.filter((d) => d.brand === b && match(d)).map((d) => row(d, `${b} ${d.name}`, undefined, true))}</ul>
+          </section>
+        ))}
         <section>
           <h3 className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">By type and height</h3>
           {shown.length === 0 ? <p className="text-sm text-zinc-500">Nothing matches. Add your own below.</p> : <ul>{shown.map((d) => row(d, d.name))}</ul>}
