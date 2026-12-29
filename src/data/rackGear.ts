@@ -123,6 +123,8 @@ const PORTS: Record<string, Port[]> = {
   "Elation eNode8 Pro": [...run("ethernet", "in", "rear", 2, "Net"), ...run("dmx", "io", "rear", 8, "DMX")],
   "Netgear M4250 GSM4230PX": [...run("ethernet", "io", "rear", 26, "RJ45"), ...run("fibre", "io", "rear", 4, "SFP+")],
   "Netgear M4300-48X": [...run("ethernet", "io", "front", 48, "RJ45"), ...run("fibre", "io", "front", 4, "SFP+")],
+  "Blackmagic Design Videohub 80x80 12G": [...run("sdi", "in", "rear", 80, "In"), ...run("sdi", "out", "rear", 80, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")],
+  "Blackmagic Design Videohub 120x120 12G": [...run("sdi", "in", "rear", 120, "In"), ...run("sdi", "out", "rear", 120, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")],
 };
 
 export const rackGear: RackDef[] = [

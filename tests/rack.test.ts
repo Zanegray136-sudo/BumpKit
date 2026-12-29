@@ -279,7 +279,7 @@ describe("branded rack gear", () => {
       expect(keys.has(key)).toBe(false);
       keys.add(key);
       const ports = d.ports ?? [];
-      expect(ports.length <= 128).toBe(true);
+      expect(ports.length <= 256).toBe(true);
       expect(new Set(ports.map((p) => p.id)).size).toBe(ports.length);
     }
   });

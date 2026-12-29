@@ -77,7 +77,7 @@ function cleanDef(raw: unknown): CleanDef | null {
   const name = str(o.name, 80).trim();
   if (!name) return null;
   const ports: Port[] = [];
-  if (Array.isArray(o.ports)) for (const p of o.ports.slice(0, 128)) {
+  if (Array.isArray(o.ports)) for (const p of o.ports.slice(0, 256)) {
     if (!p || typeof p !== "object") continue;
     const q = p as Record<string, unknown>;
     let id = str(q.id, 40) || uid("p");
@@ -404,7 +404,7 @@ export function addPorts(r: Racks, rackId: string, itemId: string, spec: PortSpe
       if (i.id !== itemId) return i;
       const prefix = spec.prefix.trim().slice(0, 20);
       const have = i.ports.filter((p) => (prefix ? p.name.startsWith(`${prefix} `) : /^\d+$/.test(p.name))).length;
-      const n = Math.max(0, Math.min(128 - i.ports.length, Math.round(spec.count)));
+      const n = Math.max(0, Math.min(256 - i.ports.length, Math.round(spec.count)));
       const add: Port[] = Array.from({ length: n }, (_, x) => ({ id: uid("p"), name: `${prefix ? `${prefix} ` : ""}${have + x + 1}`, type: spec.type, dir: spec.dir, face: spec.face }));
       return { ...i, ports: [...i.ports, ...add] };
     }),
