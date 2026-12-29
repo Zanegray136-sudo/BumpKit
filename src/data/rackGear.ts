@@ -76,6 +76,7 @@ const through = (type: PortType, n: number): Port[] => {
 /** Connectors for catalogue gear whose entry has none, keyed "brand name". Only counts the maker or a retailer lists. */
 const YPX: Port[] = [...run("xlr", "in", "rear", 2, "XLR In"), ...run("jack", "in", "rear", 2, "TRS In"), ...run("speakon", "out", "rear", 2, "Out"), ...run("usb", "io", "front", 1, "USB")];
 const XTI: Port[] = [...run("xlr", "in", "rear", 2, "In"), ...run("xlr", "out", "rear", 2, "Link"), ...run("speakon", "out", "rear", 2, "Out"), ...run("usb", "io", "rear", 1, "USB")];
+const K44: Port[] = [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")];
 const PORTS: Record<string, Port[]> = {
   "Pathway DMX Repeater Pro 8-way (PWREP)": [...run("dmx", "in", "rear", 1, "In"), ...run("dmx", "out", "rear", 1, "Thru"), ...run("dmx", "out", "rear", 8, "Out")],
   "MOTU 16A (2025)": [...run("jack", "in", "rear", 16, "In"), ...run("jack", "out", "rear", 16, "Out"), ...run("fibre", "in", "rear", 2, "ADAT In"), ...run("fibre", "out", "rear", 2, "ADAT Out"), ...run("ethernet", "io", "rear", 1, "AVB"), ...run("usb", "io", "rear", 1, "USB")],
@@ -112,6 +113,16 @@ const PORTS: Record<string, Port[]> = {
   "Crown XTi 2002": XTI,
   "Crown XTi 4002": XTI,
   "Crown XTi 6002": XTI,
+  "Luminex GigaCore 20t": [...run("ethernet", "io", "front", 8, "EtherCON"), ...run("ethernet", "io", "rear", 8, "RJ45"), ...run("fibre", "io", "rear", 4, "SFP+")],
+  "Kramer VS-44H2": K44,
+  "Kramer VS-44H2A": K44,
+  "Kramer VS-44HN": K44,
+  "Kramer VS-44HDMI": [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out")],
+  "Kramer VP-440H2": [...run("hdmi", "in", "rear", 3, "HDMI In"), ...run("other", "in", "rear", 1, "VGA In"), ...run("ethernet", "in", "rear", 1, "HDBT In"), ...run("hdmi", "out", "rear", 1, "HDMI Out"), ...run("ethernet", "out", "rear", 1, "HDBT Out")],
+  "Chauvet Professional Net-X II": [...run("dmx", "in", "rear", 2, "In"), ...run("dmx", "out", "rear", 8, "Out")],
+  "Elation eNode8 Pro": [...run("ethernet", "in", "rear", 2, "Net"), ...run("dmx", "io", "rear", 8, "DMX")],
+  "Netgear M4250 GSM4230PX": [...run("ethernet", "io", "rear", 26, "RJ45"), ...run("fibre", "io", "rear", 4, "SFP+")],
+  "Netgear M4300-48X": [...run("ethernet", "io", "front", 48, "RJ45"), ...run("fibre", "io", "front", 4, "SFP+")],
 };
 
 export const rackGear: RackDef[] = [
