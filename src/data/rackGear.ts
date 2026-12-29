@@ -125,6 +125,20 @@ const PORTS: Record<string, Port[]> = {
   "Netgear M4300-48X": [...run("ethernet", "io", "front", 48, "RJ45"), ...run("fibre", "io", "front", 4, "SFP+")],
   "Blackmagic Design Videohub 80x80 12G": [...run("sdi", "in", "rear", 80, "In"), ...run("sdi", "out", "rear", 80, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")],
   "Blackmagic Design Videohub 120x120 12G": [...run("sdi", "in", "rear", 120, "In"), ...run("sdi", "out", "rear", 120, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")],
+  "AJA KUMO 3232": [...run("sdi", "in", "rear", 32, "In"), ...run("sdi", "out", "rear", 32, "Out")],
+  "Blackmagic Design ATEM 4 M/E Constellation 4K Plus": [...run("sdi", "in", "rear", 80, "In"), ...run("sdi", "out", "rear", 52, "Out"), ...run("xlr", "in", "rear", 1, "Talkback In"), ...run("xlr", "out", "rear", 1, "Talkback Out"), ...run("usb", "io", "rear", 1, "USB-C")],
+  "Novastar VX400s": [...run("other", "in", "rear", 2, "CVBS"), ...run("other", "in", "rear", 2, "VGA"), ...run("sdi", "in", "rear", 1, "SDI"), ...run("other", "in", "rear", 1, "DVI"), ...run("hdmi", "in", "rear", 1, "HDMI"), ...run("other", "in", "rear", 1, "YPbPr"), ...run("ethernet", "out", "rear", 4, "LED Out")],
+  "Novastar VX600 Pro": [...run("hdmi", "in", "rear", 1, "HDMI 2.0"), ...run("hdmi", "in", "rear", 2, "HDMI 1.3"), ...run("fibre", "io", "rear", 1, "OPT 1"), ...run("sdi", "in", "rear", 1, "SDI"), ...run("usb", "in", "rear", 1, "USB"), ...run("ethernet", "out", "rear", 6, "LED Out"), ...run("hdmi", "out", "rear", 1, "Monitor")],
+  "Allen & Heath dLive DM32 MixRack": [...run("xlr", "in", "rear", 32, "In"), ...run("xlr", "out", "rear", 16, "Out")],
+  "Allen & Heath DM48": [...run("xlr", "in", "rear", 48, "In"), ...run("xlr", "out", "rear", 24, "Out")],
+  "Allen & Heath dLive DM64 MixRack": [...run("xlr", "in", "rear", 64, "In"), ...run("xlr", "out", "rear", 32, "Out")],
+  "Roland V-1200HD": [...run("sdi", "in", "rear", 10, "SDI In"), ...run("hdmi", "in", "rear", 4, "HDMI In"), ...run("sdi", "out", "rear", 6, "SDI Out"), ...run("hdmi", "out", "rear", 2, "HDMI Out")],
+  "Roland V-160HD": [...run("sdi", "in", "rear", 8, "SDI In"), ...run("hdmi", "in", "rear", 8, "HDMI In"), ...run("sdi", "out", "rear", 3, "SDI Out"), ...run("hdmi", "out", "rear", 3, "HDMI Out"), ...run("usb", "out", "rear", 1, "USB-C")],
+  "Focusrite RedNet A16R MkII": [...run("other", "in", "rear", 2, "DB25 In"), ...run("other", "out", "rear", 2, "DB25 Out"), ...run("xlr", "in", "rear", 1, "AES In"), ...run("xlr", "out", "rear", 1, "AES Out"), ...run("ethernet", "io", "rear", 2, "Dante")],
+  "Focusrite RedNet D16R MkII": [...run("other", "io", "rear", 2, "DB25 AES"), ...run("xlr", "in", "rear", 1, "AES In"), ...run("xlr", "out", "rear", 1, "AES Out"), ...run("ethernet", "io", "rear", 2, "Dante")],
+  "Extron DTP CrossPoint 108 4K": [...run("hdmi", "in", "rear", 6, "HDMI In"), ...run("ethernet", "in", "rear", 4, "DTP In"), ...run("hdmi", "out", "rear", 4, "HDMI Out"), ...run("ethernet", "out", "rear", 4, "DTP Out")],
+  "Extron DTP CrossPoint 84 4K": [...run("hdmi", "in", "rear", 6, "HDMI In"), ...run("ethernet", "in", "rear", 2, "DTP In"), ...run("hdmi", "out", "rear", 2, "HDMI Out"), ...run("ethernet", "out", "rear", 2, "DTP Out")],
+  "QSC CX-Q 4K4": [...run("other", "in", "rear", 4, "In"), ...run("other", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 2, "Q-LAN")],
 };
 
 export const rackGear: RackDef[] = [
