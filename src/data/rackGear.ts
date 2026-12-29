@@ -63,6 +63,44 @@ export function e2Config(inputs: E2Card[], outputs: E2Card[]): RackDef {
  * Real gear, with height, power and weight taken from the maker's own sheet or manual. Where a sheet gives amps, watts is that current at 230 V,
  * and the note says so. Anything a sheet does not state is left out rather than guessed.
  */
+/** Jacks that pass straight through a patch panel: each one has a front and a back connector, named alike. */
+const through = (type: PortType, n: number): Port[] => {
+  const out: Port[] = [];
+  for (let x = 1; x <= n; x++) {
+    out.push({ id: `f${x}`, name: String(x), type, dir: "io", face: "front", through: `r${x}` });
+    out.push({ id: `r${x}`, name: String(x), type, dir: "io", face: "rear", through: `f${x}` });
+  }
+  return out;
+};
+
+/** Connectors for catalogue gear whose entry has none, keyed "brand name". Only counts the maker or a retailer lists. */
+const PORTS: Record<string, Port[]> = {
+  "Pathway DMX Repeater Pro 8-way (PWREP)": [...run("dmx", "in", "rear", 1, "In"), ...run("dmx", "out", "rear", 1, "Thru"), ...run("dmx", "out", "rear", 8, "Out")],
+  "MOTU 16A (2025)": [...run("jack", "in", "rear", 16, "In"), ...run("jack", "out", "rear", 16, "Out"), ...run("fibre", "in", "rear", 2, "ADAT In"), ...run("fibre", "out", "rear", 2, "ADAT Out"), ...run("ethernet", "io", "rear", 1, "AVB"), ...run("usb", "io", "rear", 1, "USB")],
+  "Luminex LumiNode 12": [...run("dmx", "out", "rear", 12, "DMX"), ...run("ethernet", "io", "rear", 2, "Net")],
+  "Luminex LumiNode 12 RJ45": run("dmx", "out", "rear", 12, "DMX"),
+  "Luminex LumiNode 4": [...run("dmx", "out", "rear", 4, "DMX"), ...run("ethernet", "io", "rear", 1, "Net")],
+  "Kramer VM-10H2": [...run("hdmi", "in", "rear", 1, "In"), ...run("hdmi", "out", "rear", 10, "Out")],
+  "Kramer VM-216H": [...run("hdmi", "in", "rear", 2, "In"), ...run("hdmi", "out", "rear", 16, "Out")],
+  "Kramer VS-88H2": [...run("hdmi", "in", "rear", 8, "In"), ...run("hdmi", "out", "rear", 8, "Out")],
+  "QSC PLD4.2": [...run("xlr", "in", "rear", 4, "In"), ...run("speakon", "out", "rear", 4, "Out")],
+  "QSC PLD4.3": [...run("xlr", "in", "rear", 4, "In"), ...run("speakon", "out", "rear", 4, "Out")],
+  "Cisco Catalyst C9300-24T-M": run("ethernet", "io", "front", 24, "Port"),
+  "Cisco Catalyst C9300-24P-M": run("ethernet", "io", "front", 24, "Port"),
+  "Cisco Catalyst C9300-24U-M": run("ethernet", "io", "front", 24, "Port"),
+  "Cisco Catalyst C9300-24UX-M": run("ethernet", "io", "front", 24, "Port"),
+  "Cisco Catalyst C9300-24S-M": run("fibre", "io", "front", 24, "SFP"),
+  "Cisco Catalyst C9300-48S-M": run("fibre", "io", "front", 48, "SFP"),
+  "StarTech CPANEL48 48-port Cat6 panel": through("ethernet", 48),
+  "Intellinet Cat6 48-port 1U patch panel": through("ethernet", 48),
+  "Neutrik NYS-SPP-L1 48-point patch bay": through("jack", 48),
+  "Lex Products PRM2IN-1CC12GN": run("powercon", "out", "rear", 12, "Out"),
+  "Lex Products PRM3IN-1CC12GN": run("powercon", "out", "rear", 12, "Out"),
+  "Lex Products PRM1TNTN-8CA": run("powercon", "in", "rear", 2, "In"),
+  "Motion Labs 3-Space Rac Pac (powerCON)": run("powercon", "out", "rear", 12, "Out"),
+  "Crestron DM-NVX-E30": [...run("hdmi", "in", "rear", 1, "In"), ...run("ethernet", "io", "rear", 1, "LAN")],
+};
+
 export const rackGear: RackDef[] = [
   // ---- Barco (cards can be chosen in the library)
   e2Config(e2Standard.inputs, e2Standard.outputs),
@@ -626,3 +664,7 @@ export const rackGear: RackDef[] = [
   g({ brand: "Kramer", name: "VS-1616D", ru: 4, watts: 135, kg: 7.5, kind: kind("video"), note: "Modular 16x16 matrix frame, 370 mm deep. 135 VA and 7.5 kg listed.", source: "https://www.conferenceroomav.com/pdf/vs-1616d-datasheet.pdf" }),
 ];
 
+for (const d of rackGear) {
+  const extra = PORTS[`${d.brand} ${d.name}`];
+  if (extra && !(d.ports && d.ports.length)) d.ports = extra;
+}
