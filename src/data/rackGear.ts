@@ -74,6 +74,8 @@ const through = (type: PortType, n: number): Port[] => {
 };
 
 /** Connectors for catalogue gear whose entry has none, keyed "brand name". Only counts the maker or a retailer lists. */
+const YPX: Port[] = [...run("xlr", "in", "rear", 2, "XLR In"), ...run("jack", "in", "rear", 2, "TRS In"), ...run("speakon", "out", "rear", 2, "Out"), ...run("usb", "io", "front", 1, "USB")];
+const XTI: Port[] = [...run("xlr", "in", "rear", 2, "In"), ...run("xlr", "out", "rear", 2, "Link"), ...run("speakon", "out", "rear", 2, "Out"), ...run("usb", "io", "rear", 1, "USB")];
 const PORTS: Record<string, Port[]> = {
   "Pathway DMX Repeater Pro 8-way (PWREP)": [...run("dmx", "in", "rear", 1, "In"), ...run("dmx", "out", "rear", 1, "Thru"), ...run("dmx", "out", "rear", 8, "Out")],
   "MOTU 16A (2025)": [...run("jack", "in", "rear", 16, "In"), ...run("jack", "out", "rear", 16, "Out"), ...run("fibre", "in", "rear", 2, "ADAT In"), ...run("fibre", "out", "rear", 2, "ADAT Out"), ...run("ethernet", "io", "rear", 1, "AVB"), ...run("usb", "io", "rear", 1, "USB")],
@@ -99,6 +101,17 @@ const PORTS: Record<string, Port[]> = {
   "Lex Products PRM1TNTN-8CA": run("powercon", "in", "rear", 2, "In"),
   "Motion Labs 3-Space Rac Pac (powerCON)": run("powercon", "out", "rear", 12, "Out"),
   "Crestron DM-NVX-E30": [...run("hdmi", "in", "rear", 1, "In"), ...run("ethernet", "io", "rear", 1, "LAN")],
+  "Yamaha Rio3224-D2": [...run("xlr", "in", "front", 32, "In"), ...run("xlr", "out", "front", 16, "Out"), ...run("xlr", "out", "front", 8, "AES"), ...run("ethernet", "io", "front", 2, "Dante")],
+  "Yamaha Rio1608-D2": [...run("xlr", "in", "front", 16, "In"), ...run("xlr", "out", "front", 8, "Out"), ...run("ethernet", "io", "front", 2, "Dante")],
+  "Yamaha PX10": YPX,
+  "Yamaha PX8": YPX,
+  "Yamaha PX5": YPX,
+  "Yamaha PX3": YPX,
+  "Lab.gruppen FP 10000Q": [...run("xlr", "in", "rear", 4, "In"), ...run("speakon", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 1, "NomadLink")],
+  "Crown XTi 1002": XTI,
+  "Crown XTi 2002": XTI,
+  "Crown XTi 4002": XTI,
+  "Crown XTi 6002": XTI,
 };
 
 export const rackGear: RackDef[] = [
