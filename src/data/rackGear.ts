@@ -78,7 +78,6 @@ const YPX: Port[] = [...run("xlr", "in", "rear", 2, "XLR In"), ...run("jack", "i
 const XTI: Port[] = [...run("xlr", "in", "rear", 2, "In"), ...run("xlr", "out", "rear", 2, "Link"), ...run("speakon", "out", "rear", 2, "Out"), ...run("usb", "io", "rear", 1, "USB")];
 const K44: Port[] = [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")];
 const PORTS: Record<string, Port[]> = {
-  "Wisycom MRK980": [...run("other", "in", "rear", 2, "Antenna In"), ...run("other", "out", "rear", 2, "Antenna Loop"), ...run("xlr", "out", "rear", 2, "Main Out"), ...run("jack", "out", "rear", 2, "Line Out"), ...run("xlr", "out", "rear", 2, "Aux Out"), ...run("xlr", "out", "rear", 1, "AES3 Out"), ...run("ethernet", "io", "rear", 2, "Dante"), ...run("ethernet", "io", "rear", 2, "Control"), ...run("iec", "in", "rear", 1, "Mains"), ...run("jack", "out", "front", 1, "Headphones")],
   "Sierra Video SMP-S-BASE": [...run("iec", "in", "rear", 1, "Mains"), ...run("ethernet", "io", "rear", 1, "LAN"), ...run("usb", "io", "front", 1, "USB"), ...run("jack", "out", "front", 1, "Headphones")],
   "Sierra Video SMP-R-BASE": [...run("iec", "in", "rear", 1, "Mains"), ...run("ethernet", "io", "rear", 1, "LAN"), ...run("usb", "io", "front", 1, "USB"), ...run("jack", "out", "front", 1, "Headphones")],
   "Sierra Video MP-BASE": [...run("iec", "in", "rear", 1, "Mains"), ...run("ethernet", "io", "rear", 1, "LAN"), ...run("usb", "io", "front", 1, "USB"), ...run("jack", "out", "front", 1, "Headphones")],
