@@ -98,6 +98,12 @@ const PORTS: Record<string, Port[]> = {
   "Tripp Lite PDUH20-ISO": [...run("other", "out", "rear", 12, "Outlet"), ...run("other", "out", "front", 2, "Front Outlet")],
   "Radial ProD8": [...run("jack", "in", "front", 16, "In"), ...run("xlr", "out", "rear", 8, "XLR Out")],
   "Behringer PX3000 Ultrapatch Pro": through("jack", 48),
+  "Middle Atlantic PDC-915R-2": [...run("other", "out", "rear", 8, "Outlet"), ...run("other", "out", "front", 1, "Front Outlet")],
+  "Audio-Technica ATW-DA49": [...run("other", "in", "rear", 2, "Antenna In"), ...run("other", "out", "rear", 8, "Dist Out"), ...run("other", "out", "rear", 4, "DC Out")],
+  "Furman M-8Lx": run("other", "out", "rear", 8, "Outlet"),
+  "Doug Fleenor Design NODE16 Rackmount": [...run("dmx", "out", "rear", 16, "DMX Out"), ...run("ethernet", "io", "front", 1, "Ethernet")],
+  "Bosch PLENA easy PLE-1MA060": [...run("other", "in", "rear", 4, "Mic/Line In"), ...run("jack", "in", "rear", 3, "Music In RCA"), ...run("other", "in", "rear", 1, "Emergency In"), ...run("other", "out", "rear", 1, "Master Out"), ...run("other", "out", "rear", 1, "Speaker 25/70 V"), ...run("other", "out", "rear", 1, "Speaker 4 ohm")],
+  "Bosch PLENA easy PLE-1MA120": [...run("other", "in", "rear", 4, "Mic/Line In"), ...run("jack", "in", "rear", 3, "Music In RCA"), ...run("other", "in", "rear", 1, "Emergency In"), ...run("other", "out", "rear", 1, "Master Out"), ...run("other", "out", "rear", 1, "Speaker 25/70 V"), ...run("other", "out", "rear", 1, "Speaker 4 ohm")],
   "ETC Net3 Conductor Gateway (N3G-COND)": run("ethernet", "io", "rear", 2, "Net"),
   "Middle Atlantic PD-920R": [...run("other", "out", "rear", 8, "Outlet"), ...run("other", "out", "front", 1, "Outlet")],
   "Middle Atlantic PD-915R-PL": [...run("other", "out", "rear", 8, "Outlet"), ...run("other", "out", "front", 1, "Outlet")],
@@ -926,6 +932,11 @@ export const rackGear: RackDef[] = [
   g({ brand: "Atlona", name: "AT-UHD-PRO3-88M", ru: 2, watts: 225, kg: 5.2, kind: kind("video"), note: "8x8 HDMI matrix. The maker lists 225 W and 11.4 lb.", source: "https://www.snapav.com/shop/en/snapav/brand-atlona/at-uhd-pro3-66m" }),
   g({ brand: "Atlona", name: "AT-UHD-PRO3-44M", ru: 1, watts: 110, kg: 5.2, kind: kind("video"), note: "4x4 HDMI matrix. The maker lists 110 W and 11.4 lb.", source: "https://www.snapav.com/shop/en/snapav/brand-atlona/at-uhd-pro3-66m" }),
   g({ brand: "Atlona", name: "AT-UHD-PRO3-1616M", ru: 2, watts: 225, kg: 5.2, kind: kind("video"), note: "16x16 HDMI matrix. The maker lists 225 W and 11.4 lb.", source: "https://www.snapav.com/shop/en/snapav/brand-atlona/at-uhd-pro3-66m" }),
+  g({ brand: "Middle Atlantic", name: "PDC-915R-2", ru: 1, watts: 0, kg: 4.2, kind: kind("power"), note: "15 A rackmount power strip with dry contact control of two rear outlets. 8 rear and 1 front NEMA 5-15R. The listing gives only a 4.2 kg shipping weight, so the net weight is a little lower. It passes power through, so watts stay at 0.", source: "https://www.shi.com/product/29416012/Middle-Atlantic-PDC-Series-Dry-Contact-Controlled-Power-PDC-915R-2" }),
+  g({ brand: "Audio-Technica", name: "ATW-DA49", ru: 1, watts: 36, kg: 0.9, kind: kind("audio"), note: "UHF antenna distribution for 4 receivers, 2 antenna inputs to 8 outputs. Needs the ATW-RM1 rack kit. Watts is the 12 V 3 A supply rating (36 W), the manual gives no consumption. ESTIMATE: 1 RU taken from the 45.5 mm height. Weight is the base unit only, 0.9 kg.", source: "https://www.fullcompass.com/common/files/18436-AudioTechnicaATWDA49UserManual.pdf" }),
+  g({ brand: "Shure", name: "AXT600 Spectrum Manager", ru: 1, watts: 96, kg: 5.5, kind: kind("audio"), note: "Axient spectrum manager. The maker lists 0.8 A RMS at 120 V AC, so watts here is that current at 120 V. Weight 5.5 kg.", source: "https://www.fullcompass.com/common/files/37788-ADX2SpecificationSheet.pdf" }),
+  g({ brand: "Shure", name: "AXT630/AXT631 Antenna Distribution", ru: 1, watts: 120, kg: 4.6, kind: kind("audio"), note: "Axient antenna distribution system. The maker lists 1.0 A RMS at 120 V AC, so watts here is that current at 120 V. Weight 4.6 kg.", source: "https://www.fullcompass.com/common/files/37788-ADX2SpecificationSheet.pdf" }),
+  g({ brand: "Shure", name: "SBRC Battery Rack Charger", ru: 1, watts: 162, kg: 4.4, kind: kind("audio"), note: "Rack charger for up to 8 Axient batteries through 4 charging modules. The maker lists 1.8 A RMS at 90 V AC, so watts here is that current at 90 V. Weight 4.4 kg without batteries or modules.", source: "https://www.fullcompass.com/common/files/37788-ADX2SpecificationSheet.pdf" }),
 ];
 
 for (const d of rackGear) {
