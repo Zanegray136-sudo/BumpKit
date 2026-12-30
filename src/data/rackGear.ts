@@ -204,7 +204,8 @@ const PORTS: Record<string, Port[]> = {
   "Kramer VS-44HN": K44,
   "Kramer VS-44HDMI": [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out")],
   "Kramer VP-440H2": [...run("hdmi", "in", "rear", 3, "HDMI In"), ...run("other", "in", "rear", 1, "VGA In"), ...run("ethernet", "in", "rear", 1, "HDBT In"), ...run("hdmi", "out", "rear", 1, "HDMI Out"), ...run("ethernet", "out", "rear", 1, "HDBT Out")],
-  "Lectrosonics Venue2 VRM2WBL": run("xlr", "out", "rear", 6, "Out"),
+  "Lectrosonics Venue2 VRM2WBL": [...run("xlr", "out", "rear", 6, "Out"), ...run("ethernet", "io", "rear", 1, "Net"), ...run("other", "io", "rear", 1, "RS-232"), ...run("usb", "io", "front", 1, "USB"), ...run("jack", "out", "front", 1, "Headphones")],
+  "Middle Atlantic PDS-2X315R": run("other", "out", "rear", 6, "NEMA 5-15R Outlet"),
   "Chauvet Professional Net-X II": [...run("dmx", "in", "rear", 2, "In"), ...run("dmx", "out", "rear", 8, "Out")],
   "Elation eNode8 Pro": [...run("ethernet", "in", "rear", 2, "Net"), ...run("dmx", "io", "rear", 8, "DMX")],
   "PIXERA one": run("usb", "io", "rear", 3, "USB"),
@@ -1126,6 +1127,8 @@ export const rackGear: RackDef[] = [
   g({ brand: "Shure", name: "AXT400 Axient Receiver", ru: 1, watts: 132, kg: 5.5, kind: kind("audio"), note: "Dual-channel Axient receiver, 366 mm deep. The sheet gives 1.1 A RMS at 120 V AC, so watts is that current at 120 V. 5.5 kg without antennas. Only the two rear Ethernet ports are added; other counts are not listed.", source: "https://manualmachine.com/shure/axt400/6494850-specification-sheet" }),
   g({ brand: "RTS", name: "RM-325", ru: 1, watts: 2, kg: 1.23, kind: kind("audio"), note: "Two-channel RTS TW intercom user station, 44 mm high (taken as 1U with the optional rack kit). Draws 45-75 mA at 24-30 V DC, so watts is 75 mA at 30 V. Connector faces not stated, so no ports added.", source: "https://www.fullcompass.com/common/files/4041-RM325specsheet.pdf" }),
   g({ brand: "Middle Atlantic", name: "PDX-915R", ru: 1, watts: 0, kg: 1.4, kind: kind("power"), note: "15 A rackmount power strip with 9 NEMA 5-15R outlets. ESTIMATE: weight guessed. Outlet faces not stated, so no ports added. It passes power through, so watts stay at 0.", source: "https://www.cdw.com/product/middle-atlantic-nexsys-rack-mounted-power-distribution-unit-15-amp-9-out/8062289" }),
+  g({ brand: "Middle Atlantic", name: "PDS-2X315R", ru: 1, watts: 0, kg: 2.5, kind: kind("power"), note: "15 A 1U power sequencing and distribution unit with six NEMA 5-15R outlets on the rear; controls and combined switch/breaker on the front. ESTIMATE: weight guessed, the retailer lists only an 11 lb package weight. It passes power through, so watts stay at 0.", source: "https://www.bhphotovideo.com/c/product/499754-REG/Middle_Atlantic_PDS_2X315R_PDS_2X315R_15_Amp_Power_Sequencing.html" }),
+  g({ brand: "Teradek", name: "ART", ru: 2, watts: 495, kg: 4.1, kind: kind("video"), note: "2U rackmount video encoder/decoder, 88.9 mm high, 4.1 kg (8.9 lb). 495 W is the maker's nominal power consumption on 100 to 240 V AC. One SDI and one HDMI in, one SDI and one HDMI out, two gigabit Ethernet. The guide does not say which panel each connector is on, so no ports added.", source: "https://guide.teradek.com/a/1554088-art-rack-system" }),
 ];
 
 for (const d of rackGear) {
