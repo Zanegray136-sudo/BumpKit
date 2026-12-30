@@ -184,6 +184,7 @@ const PORTS: Record<string, Port[]> = {
   "Kramer VS-44HN": K44,
   "Kramer VS-44HDMI": [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out")],
   "Kramer VP-440H2": [...run("hdmi", "in", "rear", 3, "HDMI In"), ...run("other", "in", "rear", 1, "VGA In"), ...run("ethernet", "in", "rear", 1, "HDBT In"), ...run("hdmi", "out", "rear", 1, "HDMI Out"), ...run("ethernet", "out", "rear", 1, "HDBT Out")],
+  "Lectrosonics Venue2 VRM2WBL": run("xlr", "out", "rear", 6, "Out"),
   "Chauvet Professional Net-X II": [...run("dmx", "in", "rear", 2, "In"), ...run("dmx", "out", "rear", 8, "Out")],
   "Elation eNode8 Pro": [...run("ethernet", "in", "rear", 2, "Net"), ...run("dmx", "io", "rear", 8, "DMX")],
   "PIXERA one": run("usb", "io", "rear", 3, "USB"),
@@ -971,6 +972,8 @@ export const rackGear: RackDef[] = [
   g({ brand: "Evertz", name: "EMX3-FR", ru: 3, watts: 450, kg: 7.9, kind: kind("video"), note: "EMX 3RU 5-slot modular router frame. 450 W maximum power consumption (360 W maximum module load). 7.9 kg is the empty weight, 14.5 kg fully loaded. Connector faces not stated, so no ports added.", source: "https://www.markertek.com/product/evz-emx3-fr/evertz-emx3-fr-emx-series-3ru-5-slot-emr-emc-modular-processing-multiframe-video-router-with-true-snmp-psu" }),
   g({ brand: "Netgear", name: "M4250 GSM4212PX", ru: 1, watts: 306.4, kg: 2.9, kind: kind("network"), note: "8 x 1G PoE+ (240 W budget), 2 x 1G and 2 x SFP+. 306.4 W maximum with PoE, 25 W without. 2.9 kg listed. ESTIMATE: 1U assumed from the 43.2 mm height. The page does not say which ports are front or rear, so no ports added.", source: "https://www.netgear.com/ae/business/wired/switches/fully-managed/gsm4212px/" }),
   g({ brand: "RTS", name: "TIF 2000", ru: 1, half: true, watts: 100, kg: 2, kind: kind("audio"), note: "Half-width 1U telephone interface for two-wire intercom, 2.0 kg. ESTIMATE: 100 W is the 1 A input rating at 100 V, not a measured draw. Connector faces not stated, so no ports added.", source: "https://www.fullcompass.com/common/files/4371-TIF2000ASpecSheet.pdf" }),
+  g({ brand: "Atlona", name: "AT-HDR-H2H-44M", ru: 1, watts: 30, kg: 4, kind: kind("video"), note: "4x4 HDMI matrix, 4 HDMI in and 4 HDMI out with audio breakout, LAN, RS-232 and IR. 30 W is the listed consumption. The sheet does not say which face the ports are on, so none are patched.", source: "https://ts.atlona.com/pdf/data_sheet/AT-HDR-H2H-44M_Spec.pdf" }),
+  g({ brand: "Lectrosonics", name: "Venue2 VRM2WBL", ru: 1, watts: 20, kg: 1.98, kind: kind("audio"), note: "Six-channel modular wideband receiver, six XLR outputs on the rear. Power is a 10 VDC at 2 A input, so watts is that product. Antenna jacks can be fitted front or rear, so they are not patched.", source: "https://www.markertek.com/Attachments/Specifications/Lectrosonics/VRM2WBL-Specifications.pdf" }),
 ];
 
 for (const d of rackGear) {
