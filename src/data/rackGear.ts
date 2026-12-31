@@ -318,6 +318,7 @@ const PORTS: Record<string, Port[]> = {
   "Sound Devices PIX 260i": [...run("jack", "out", "front", 1, "Headphones"), ...run("usb", "io", "front", 1, "USB Host"), ...run("other", "io", "rear", 2, "eSATAp")],
   "Middle Atlantic PD-2015R-NS": [...run("other", "out", "front", 10, "Front Outlet"), ...run("other", "out", "rear", 10, "Rear Outlet")],
   "Middle Atlantic PD-1815R-RN": [...run("other", "out", "front", 10, "Front Outlet"), ...run("other", "out", "rear", 8, "Rear Outlet")],
+  "Focusrite RedNet D64R": [...run("ethernet", "io", "rear", 2, "etherCON"), ...run("other", "in", "rear", 1, "Word Clock In"), ...run("other", "out", "rear", 1, "Word Clock Out"), ...run("other", "in", "rear", 1, "MADI Coax In"), ...run("other", "out", "rear", 1, "MADI Coax Out"), ...run("fibre", "in", "rear", 1, "MADI Optical In"), ...run("fibre", "out", "rear", 1, "MADI Optical Out"), ...run("iec", "in", "rear", 2, "Mains")],
 };
 
 export const rackGear: RackDef[] = [
@@ -1267,6 +1268,7 @@ export const rackGear: RackDef[] = [
   g({ brand: "Optocore", name: "DD2FR-FX", ru: 1, watts: 32, kg: 2.83, kind: kind("audio"), note: "1RU Optocore/MADI/SANE interface with optical MADI (2 in, 2 out, SC), 2 duplex LC link ports, 2 SANE, 2 LAN, word clock and video in/out, two redundant supplies. Maker gives 25 W typical, 32 W maximum. The datasheet does not say which panel holds the connectors, so none are added.", source: "https://optocore.com/wp-content/uploads/2023/03/DD2FR-FX_Datasheet_3_1.pdf" }),
   g({ brand: "Panamax", name: "MR4300", ru: 1, watts: 0, kg: 2.95, kind: kind("power"), note: "1U power conditioner with 9 filtered, surge-protected outlets in 2 isolated banks, 15 A rating. Power conditioners use 0 W. 6.5 lb listed. Outlet placement is not stated so no connectors are added.", source: "https://www.panamax.com/product/mr4300-power-management/" }),
   g({ brand: "Glensound", name: "DARK88 MKII", ru: 1, watts: 16, kg: 3, kind: kind("audio"), note: "1U Dante interface, 8 XLR inputs and 8 XLR outputs on the rear, 2 etherCON ports on the front, 2 SFP slots and dual IEC mains. 16 W at 230 V and 3 kg per the listing.", source: "https://www.trewaudio.com/product/glensound-dark88-mkii/?wmc-currency=CAD", ports: [...run("xlr", "in", "rear", 8, "XLR In"), ...run("xlr", "out", "rear", 8, "XLR Out"), ...run("ethernet", "io", "front", 2, "etherCON")] }),
+  g({ brand: "DirectOut", name: "ACE", ru: 1, watts: 60, kg: 2.5, kind: kind("audio"), note: "1U Dante interface, 2.5 kg. Two USB-C supplies, 20 V, max 60 W, taken as watts. 4 D-Sub 25 mic/line inputs, 4 line outputs, 4 AES3 ports, 4 MADI SFP slots, 2 audio network ports and word clock. Connector faces not stated, so no ports added.", source: "https://www.thomann.de/be/directout_ace_dante.htm" }),
 ];
 
 for (const d of rackGear) {
