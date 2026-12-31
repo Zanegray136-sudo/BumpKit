@@ -173,7 +173,7 @@ const PORTS: Record<string, Port[]> = {
   "Pathway PWPP RM P8 RJ45EC FRONT": run("dmx", "io", "front", 8, "DMX"),
   "Pathway PWPP RM P8 RJ45EC REAR": run("dmx", "io", "rear", 8, "DMX"),
   "Pathway PWPP RM P4 RJ45EC REAR": run("dmx", "io", "rear", 4, "DMX"),
-  "Lectrosonics DSQD": [...run("other", "in", "rear", 2, "Antenna BNC"), ...run("xlr", "out", "rear", 4, "Audio Out"), ...run("ethernet", "io", "rear", 2, "Dante"), ...run("ethernet", "io", "rear", 1, "Control")],
+  "Lectrosonics DSQD": [...run("other", "in", "rear", 2, "Antenna BNC"), ...run("xlr", "out", "rear", 4, "Audio Out"), ...run("ethernet", "io", "rear", 2, "Dante"), ...run("ethernet", "io", "rear", 1, "Control"), ...run("jack", "out", "front", 1, "Headphone"), ...run("usb", "io", "front", 1, "USB")],
   "Pathway DMX Repeater Pro 8-way (PWREP)": [...run("dmx", "in", "rear", 1, "In"), ...run("dmx", "out", "rear", 1, "Thru"), ...run("dmx", "out", "rear", 8, "Out")],
   "MOTU 16A (2025)": [...run("jack", "in", "rear", 16, "In"), ...run("jack", "out", "rear", 16, "Out"), ...run("fibre", "in", "rear", 2, "ADAT In"), ...run("fibre", "out", "rear", 2, "ADAT Out"), ...run("ethernet", "io", "rear", 1, "AVB"), ...run("usb", "io", "rear", 1, "USB")],
   "Luminex LumiNode 12": [...run("dmx", "out", "rear", 12, "DMX"), ...run("ethernet", "io", "rear", 2, "Net")],
@@ -1176,6 +1176,7 @@ export const rackGear: RackDef[] = [
   g({ brand: "Allen & Heath", name: "AR84", ru: 1, watts: 20, kg: 3, kind: kind("audio"), note: "ESTIMATE: weight guessed; the datasheet gives none. 8 XLR mic/line inputs and 4 XLR line outputs, dSNAKE and Expander ports. 20 W max on the datasheet.", source: "https://www.allen-heath.com/content/uploads/2023/06/AR84-Technical-Datasheet.pdf" }),
   g({ brand: "Showtec", name: "NET-8/5", ru: 1, watts: 20, kg: 1.8, kind: kind("lighting"), note: "ESTIMATE: 1U is inferred from the 19 inch housing at 44 mm high; the page does not say 1U. 8 isolated DMX universes on 5-pin XLR, 2 RJ45 gigabit ports with an embedded switch. 20 W on the listing.", source: "https://www.thomann.co.uk/showtec_net_8_5.htm" }),
   g({ brand: "Furman", name: "PL-8 Pro II", ru: 1, watts: 0, kg: 5, kind: kind("power"), note: "20 A 120 V power conditioner with 8 rear and 1 front outlet. ESTIMATE: 1U is taken from the 1.75 inch height on the listing. Passes power through, so watts stay at 0.", source: "https://www.bhphotovideo.com/c/product/379116-REG/Furman_PL_8_PRO_II_PL_8_Pro_II.html" }),
+  g({ brand: "Lawo", name: "Power Core", ru: 1, watts: 90, kg: 4.5, kind: kind("audio"), note: "1RU audio-over-IP mixing and routing engine frame. 90 W is the maker's maximum for the AC supply; 4.5 kg is the frame without rear I/O cards. No ports added because the maker's page gives no panel faces.", source: "https://docs.lawo.com/radio-audio-and-broadcast-applications/power-core/power-core-user-manual/power-core-data-and-specifications/power-core-technical-specification" }),
 ];
 
 for (const d of rackGear) {
