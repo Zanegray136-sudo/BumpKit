@@ -638,6 +638,14 @@ function App() {
         hint: i < 9 ? `Alt ${i + 1}` : undefined,
         run: () => goTo(pg.id),
       })),
+      ...(
+        [
+          ["hub", "Bumpkit home", "#/hub"],
+          ["rack", "Rack builder", "#/rack"],
+          ["lighting", "Lighting", "#/lighting"],
+          ["signal", "Signal diagram", "#/signal"],
+        ] as const
+      ).map(([id, label, href]) => ({ id: `mod-${id}`, label, group: "Module", run: () => { window.location.hash = href.slice(1); } })),
       { id: "undo", label: "Undo", group: "Action", hint: "Ctrl Z", run: undo },
       { id: "redo", label: "Redo", group: "Action", hint: "Ctrl Shift Z", run: redo },
       { id: "add-screen", label: "Add a screen", group: "Action", run: () => addScreen() },

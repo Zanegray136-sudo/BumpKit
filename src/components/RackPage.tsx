@@ -38,6 +38,7 @@ import {
   type Racks,
 } from "../utils/rack";
 import { downloadRackPdf } from "../utils/rackPdf";
+import { gearKey, RACK_PENDING_EVENT, takeQueued } from "../utils/rackHandoff";
 import { cableCsv } from "../utils/rackCables";
 import { flowCsv, panelCsv, panelRows, signalFlows } from "../utils/rackFlow";
 
@@ -147,6 +148,79 @@ export default function RackPage() {
     commit(a.racks);
     setSelId(a.id);
   };
+  /** Gear queued by search or an example is added here, once the page is open. */
+  const queuedRef = useRef<() => void>(() => {});
+  queuedRef.current = () => {
+    const keys = takeQueued();
+    if (keys.length === 0) return;
+    const all = [...rackGear, ...rackLibrary];
+    let cur = r;
+    let target = cur.racks[0]?.id ?? "";
+    let added = 0;
+    let missed = 0;
+    for (const key of keys) {
+      if (key.startsWith("#rack|")) {
+        const [, name, ru] = key.split("|");
+        const a = addRack(cur, name, Number(ru) || 12);
+        cur = a.racks;
+        target = a.id;
+        continue;
+      }
+      if (!target) {
+        const a = addRack(cur, "", 12);
+        cur = a.racks;
+        target = a.id;
+      }
+      const def = all.find((d) => gearKey(d) === key);
+      if (!def) {
+        missed++;
+        continue;
+      }
+      const a = addItem(cur, target, def);
+      if (a.id) {
+        cur = a.racks;
+        added++;
+      } else missed++;
+    }
+    commit(cur);
+    setActiveId(target);
+    setSelId("");
+    setTab("build");
+    flash(missed ? `Added ${added}. ${missed} would not fit or was not found.` : `Added ${added} item${added === 1 ? "" : "s"} to the rack.`);
+  };
+  useEffect(() => {
+    const run = () => queuedRef.current();
+    run();
+    window.addEventListener(RACK_PENDING_EVENT, run);
+    return () => window.removeEventListener(RACK_PENDING_EVENT, run);
+  }, []);
+
+  /** Ctrl+Z / Ctrl+Y, Delete and Ctrl+D act on the selected item (not while typing in a box). */
+  const keysRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  keysRef.current = (e) => {
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    const mod = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    if (mod && k === "z") (e.preventDefault(), e.shiftKey ? redo() : undo());
+    else if (mod && k === "y") (e.preventDefault(), redo());
+    else if (mod && k === "d" && rack && selId) {
+      e.preventDefault();
+      const d = duplicateItem(r, rack.id, selId);
+      if (d.id) (commit(d.racks), setSelId(d.id));
+      else flash("No room to duplicate that.");
+    } else if ((k === "delete" || k === "backspace") && rack && selId && tab === "build") {
+      e.preventDefault();
+      commit(removeItem(r, rack.id, [selId]));
+      setSelId("");
+    }
+  };
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => keysRef.current(e);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
+
   const sel = rack?.items.find((i) => i.id === selId);
 
   const checksPanel = (list: (RackCheck & { rackId?: string })[]) => (
@@ -613,8 +687,38 @@ export default function RackPage() {
 
 // ------------------------------------------------------------------ gear library
 
-function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd: (d: RackDef) => void; onSave: (d: RackDef) => void; onForget: (i: number) => void }) {
+const readList = (key: string): string[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+};
+const writeList = (key: string, v: string[]) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    /* not kept */
+  }
+};
+
+function GearLibrary({ gear, onAdd: addToRack, onSave, onForget }: { gear: RackDef[]; onAdd: (d: RackDef) => void; onSave: (d: RackDef) => void; onForget: (i: number) => void }) {
   const [q, setQ] = useState("");
+  const [favs, setFavs] = useState(() => readList("bumpkit-rack-favs"));
+  const [recent, setRecent] = useState(() => readList("bumpkit-rack-recent"));
+  const onAdd = (d: RackDef) => {
+    addToRack(d);
+    const next = [gearKey(d), ...recent.filter((k) => k !== gearKey(d))].slice(0, 8);
+    setRecent(next);
+    writeList("bumpkit-rack-recent", next);
+  };
+  const toggleFav = (d: RackDef) => {
+    const k = gearKey(d);
+    const next = favs.includes(k) ? favs.filter((x) => x !== k) : [k, ...favs];
+    setFavs(next);
+    writeList("bumpkit-rack-favs", next);
+  };
   const [kind, setKind] = useState<"all" | RackKind>("all");
   const blank = { name: "", brand: "", ru: 1, watts: 0, kg: 0, kind: "other" as RackKind, note: "", half: false };
   const [f, setF] = useState(blank);
@@ -636,6 +740,9 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
       <button type="button" className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded px-1.5 py-1 text-left text-sm hover:bg-zinc-800" onClick={() => onAdd(d)} title={`Add ${d.name}`}>
         <span className="truncate text-zinc-200">{d.brand && !grouped ? `${d.brand} ${d.name}` : d.name}</span>
         <span className="shrink-0 text-xs text-zinc-500">{d.half ? "½ " : ""}{d.ru}U</span>
+      </button>
+      <button type="button" className={`px-1 text-xs ${favs.includes(gearKey(d)) ? "text-yellow-300" : "text-zinc-600 hover:text-zinc-200"}`} aria-pressed={favs.includes(gearKey(d))} aria-label={`${favs.includes(gearKey(d)) ? "Remove" : "Add"} ${d.name} ${favs.includes(gearKey(d)) ? "from" : "to"} favourites`} title="Favourite" onClick={() => toggleFav(d)}>
+        {favs.includes(gearKey(d)) ? "★" : "☆"}
       </button>
       {d.source && (
         <a className="px-1 text-xs text-zinc-500 hover:text-zinc-100" href={d.source} target="_blank" rel="noreferrer" aria-label={`Maker's figures for ${d.name}`} title="Where these figures came from">
@@ -681,6 +788,18 @@ function GearLibrary({ gear, onAdd, onSave, onForget }: { gear: RackDef[]; onAdd
         ))}
       </select>
       <div className="min-h-0 space-y-2 overflow-y-auto pr-1" style={{ maxHeight: "50vh" }}>
+        {[
+          ["Favourites", favs],
+          ["Recent", recent.filter((k) => !favs.includes(k))],
+        ].map(([title, keys]) => {
+          const list = (keys as string[]).map((k) => everything.find((d) => gearKey(d) === k)).filter((d): d is RackDef => !!d && match(d));
+          return list.length === 0 ? null : (
+            <section key={title as string}>
+              <h3 className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">{title as string}</h3>
+              <ul>{list.map((d) => row(d, `${title} ${gearKey(d)}`))}</ul>
+            </section>
+          );
+        })}
         {mine.length > 0 && (
           <section>
             <h3 className="mb-0.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">My gear</h3>

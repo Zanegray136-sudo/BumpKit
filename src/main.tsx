@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 import Hub from './components/Hub'
+import GlobalSearch from './components/GlobalSearch'
 import { tableModules } from './data/modules'
 import './index.css'
 import { decodeProject } from './utils/shareLink'
@@ -85,6 +86,7 @@ async function boot() {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <Root App={App} />
+      <GlobalSearch />
     </StrictMode>,
   )
 }

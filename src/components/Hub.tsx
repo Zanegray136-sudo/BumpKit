@@ -1,6 +1,8 @@
 import { loadSaved } from "../utils/projectFile";
+import { newRackKey, OPEN_SEARCH_EVENT, queueGear } from "../utils/rackHandoff";
+import { rackExamples } from "../utils/rackExamples";
 
-type Module = {
+export type Module = {
   id: string;
   name: string;
   blurb: string;
@@ -8,7 +10,7 @@ type Module = {
   status: "ready" | "rough" | "later";
 };
 
-const modules: Module[] = [
+export const modules: Module[] = [
   { id: "led", name: "PixelPlan", blurb: "LED screens: data, power, rigging, cables, canvas, pick list, report and media server exports.", href: "#/project", status: "ready" },
   { id: "signal", name: "Signal diagram", blurb: "Server, processor, switcher and screens, with the cables between them. Exports a picture and a patch list.", href: "#/signal", status: "ready" },
   { id: "gear", name: "Gear list", blurb: "One list for the whole show. Pulls in your LED panels and signal diagram boxes.", href: "#/gear", status: "rough" },
@@ -60,6 +62,40 @@ export default function Hub() {
               </a>
             </div>
           )}
+        </section>
+
+        <section aria-label="Quick start">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-medium uppercase tracking-wide text-zinc-400">Quick start</h2>
+            <button type="button" className="btn !px-3 !py-1.5 text-sm" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}>
+              Search everything <kbd className="ml-1 rounded border border-zinc-700 px-1.5 text-[11px] text-zinc-400">Ctrl K</kbd>
+            </button>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <li className="rounded-lg border border-zinc-800 bg-zinc-900 p-4">
+              <p className="font-medium text-zinc-50">Plan an LED wall</p>
+              <p className="mt-1 text-sm text-zinc-400">Pick a panel and a size. Data, power and rigging follow.</p>
+              <a className="btn-primary mt-3 inline-block !py-1.5 text-sm" href="#/screen">
+                Start
+              </a>
+            </li>
+            {rackExamples.map((x) => (
+              <li key={x.id} className="rounded-lg border border-zinc-800 bg-zinc-900 p-4">
+                <p className="font-medium text-zinc-50">{x.title}</p>
+                <p className="mt-1 text-sm text-zinc-400">{x.blurb}</p>
+                <button
+                  type="button"
+                  className="btn-primary mt-3 !py-1.5 text-sm"
+                  onClick={() => {
+                    queueGear([newRackKey(x.title, x.ru), ...x.gear]);
+                    window.location.hash = "/rack";
+                  }}
+                >
+                  Try this example
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section aria-label="Modules">
