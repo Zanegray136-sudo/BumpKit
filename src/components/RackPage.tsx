@@ -63,6 +63,13 @@ export default function RackPage() {
   const [msg, setMsg] = useState("");
   const [power, setPower] = useState({ volts: 230, breaker: 16, load: 80 });
   const [, bump] = useState(0);
+  const [tipSeen, setTipSeen] = useState(() => {
+    try {
+      return localStorage.getItem("bumpkit-rack-tip") === "1";
+    } catch {
+      return false;
+    }
+  });
   const hist = useRef<{ past: Racks[]; future: Racks[] }>({ past: [], future: [] });
   const typing = useRef("");
 
@@ -679,7 +686,28 @@ export default function RackPage() {
             )}
           </div>
         </header>
-        <main className="space-y-3 px-4 py-4 sm:px-6">{tab === "racks" ? racksStep : tab === "build" ? buildStep : tab === "patch" ? patchStep : tab === "power" ? powerStep : exportsStep}</main>
+        <main className="space-y-3 px-4 py-4 sm:px-6">
+          {!tipSeen && (
+            <p className="flex flex-wrap items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-100" role="note">
+              <span>Quick tips: press Ctrl+K to search any product and add it. Click gear in the list to add it. Ctrl+Z undoes, Ctrl+D duplicates and Delete removes the selected item. Star gear to keep it at the top.</span>
+              <button
+                type="button"
+                className="btn ml-auto !px-2 !py-1 text-xs"
+                onClick={() => {
+                  setTipSeen(true);
+                  try {
+                    localStorage.setItem("bumpkit-rack-tip", "1");
+                  } catch {
+                    /* shown again next time */
+                  }
+                }}
+              >
+                Got it
+              </button>
+            </p>
+          )}
+          {tab === "racks" ? racksStep : tab === "build" ? buildStep : tab === "patch" ? patchStep : tab === "power" ? powerStep : exportsStep}
+        </main>
       </div>
     </div>
   );
