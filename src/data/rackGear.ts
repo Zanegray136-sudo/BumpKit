@@ -78,6 +78,8 @@ const YPX: Port[] = [...run("xlr", "in", "rear", 2, "XLR In"), ...run("jack", "i
 const XTI: Port[] = [...run("xlr", "in", "rear", 2, "In"), ...run("xlr", "out", "rear", 2, "Link"), ...run("speakon", "out", "rear", 2, "Out"), ...run("usb", "io", "rear", 1, "USB")];
 const K44: Port[] = [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")];
 const PORTS: Record<string, Port[]> = {
+  "Rolls RA163": [...run("xlr", "in", "rear", 2, "XLR In"), ...run("xlr", "out", "rear", 8, "XLR Out")],
+  "Middle Atlantic PDS-615R": run("other", "out", "rear", 6, "Sequenced Outlet"),
   "Furman PL-8 Pro II": [...run("other", "out", "rear", 8, "Outlet"), ...run("other", "out", "front", 1, "Front Outlet")],
   "Allen & Heath AR84": run("iec", "in", "rear", 1, "Mains"),
   "Allen & Heath AR2412": [...run("xlr", "in", "front", 24, "Mic In"), ...run("xlr", "out", "front", 12, "Line Out"), ...run("ethernet", "io", "front", 1, "dSNAKE"), ...run("ethernet", "io", "front", 1, "Monitor"), ...run("ethernet", "io", "front", 1, "Expander")],
@@ -1260,6 +1262,7 @@ export const rackGear: RackDef[] = [
   g({ brand: "AJA", name: "DRM2", ru: 3, watts: 200, kg: 4.2, kind: kind("video"), note: "Rackmount frame for up to 12 Mini-Converters, 3RU. 200 W maximum, 4.2 kg with 12 carriers and power harness. Connectors depend on the converters fitted, so no ports added.", source: "https://www.aja.com/products/drm2/spec-sheet.pdf" }),
   g({ brand: "Middle Atlantic", name: "PD-2015R-NS", ru: 1, watts: 0, kg: 3, kind: kind("power"), note: "ESTIMATE: weight guessed, none listed. 1RU rack power strip, 20 NEMA 5-15R outlets, 10 front and 10 rear, 15 A.", source: "https://www.adorama.com/middle-atlantic-pd-2015r-ns-multi-mount-rackmount-power-distribution/p/mdapd2015rns" }),
   g({ brand: "Middle Atlantic", name: "PD-1815R-RN", ru: 1, watts: 0, kg: 2.9, kind: kind("power"), note: "1RU rack power strip, 18 outlets, 10 front and 8 rear, 15 A. ESTIMATE: 2.9 kg is the 6.4 lb package weight, as no unit weight is listed.", source: "https://www.tanotis.com/products/middle-atlantic-pd-1815r-rn-multi-mount-power" }),
+  g({ brand: "DiGiCo", name: "D-Rack", ru: 7, watts: 280, kg: 10, kind: kind("audio"), note: "32 mic/line XLR inputs, 8 XLR line outputs, 1 output expansion slot, MADI on RJ45 and optional Optocore. The maker lists 2.8 A max at 88-264 V AC; ESTIMATE: watts is that current at 100 V, as no wattage is given. The sheet does not say which panel each connector is on, so no ports are listed.", source: "https://www.megasound.com.cy/wp-content/uploads/2023/01/XDRACK1.pdf" }),
 ];
 
 for (const d of rackGear) {
