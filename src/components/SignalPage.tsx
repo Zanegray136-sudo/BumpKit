@@ -800,7 +800,7 @@ export default function SignalPage() {
   const small = "!px-2.5 !py-1.5 text-sm";
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen overflow-x-clip bg-zinc-950 text-zinc-100">
       <header className="border-b border-zinc-800 bg-zinc-900">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="min-w-0">
@@ -884,7 +884,7 @@ export default function SignalPage() {
           </p>
         )}
 
-        <div className="grid gap-4 lg:grid-cols-[250px_1fr_290px]">
+        <div className="grid gap-4 lg:grid-cols-[250px_1fr_290px] [&>*]:min-w-0">
           <GearPanel
             mine={gear}
             sets={sets}
