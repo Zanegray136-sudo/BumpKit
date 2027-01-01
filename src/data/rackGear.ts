@@ -21,6 +21,9 @@ export const e2Cards: { id: E2Card; label: string; sdi: number; hdmi: number; dp
   { id: "combo", label: "4K60 Tri-Combo (4× 12G-SDI, 1 HDMI 2.0, 1 DP 1.2)", sdi: 4, hdmi: 1, dp: 1 },
   { id: "hdmi", label: "HDMI 2.0 quad (4× HDMI)", sdi: 0, hdmi: 4, dp: 0 },
   { id: "dp", label: "DisplayPort 1.2 quad (4× DP)", sdi: 0, hdmi: 0, dp: 4 },
+  g({ brand: "Middle Atlantic", name: "UPS-S500R", ru: 1, watts: 0, kg: 8.2, kind: kind("power"), note: "Select Series 1RU UPS, 500 VA / 300 W, six battery and surge protected NEMA 5-15R outlets, USB and EPO. It supplies power rather than drawing it.", source: "https://www.bhphotovideo.com/c/product/1148199-REG/middle_atlantic_ups_s500r_select_series_uninterruptible_power.html" }),
+  g({ brand: "Middle Atlantic", name: "UPS-S1000R", ru: 1, watts: 0, kg: 14.5, kind: kind("power"), note: "Select Series 1RU UPS, 1000 VA / 600 W, six battery and surge protected NEMA 5-15R outlets, USB and EPO. It supplies power rather than drawing it.", source: "https://www.bhphotovideo.com/c/product/1148212-REG/middle_atlantic_ups_s1000r_select_series_uninterruptible_power.html" }),
+  g({ brand: "Middle Atlantic", name: "UPS-S1500R", ru: 2, watts: 0, kg: 20, kind: kind("power"), note: "ESTIMATE: Weight guessed, the 48 lb listed is the packaged weight. Select Series 2RU UPS, 1500 VA with eight outlets. It supplies power rather than drawing it.", source: "https://www.fullcompass.com/prod/503201-middle-atlantic-products-ups-s1500r-select-series-ups-backup-power-system-2ru-1500va" }),
 ];
 export const E2_IN_SLOTS = 8;
 export const E2_OUT_SLOTS = 4;
@@ -84,6 +87,7 @@ const PORTS: Record<string, Port[]> = {
   "Williams AV PPA T45": run("other", "out", "rear", 1, "RF Out"),
   "Vertiv Geist rPDU VP9563": run("other", "out", "rear", 10, "NEMA 5-20R Outlet"),
   "Lenovo ThinkSystem SR630 V3": [...run("usb", "io", "rear", 3, "USB 3.2"), ...run("other", "out", "rear", 1, "VGA"), ...run("ethernet", "io", "rear", 1, "XCC Mgmt")],
+  "Lab.gruppen FP 14000": [...run("xlr", "in", "rear", 2, "XLR In"), ...run("other", "out", "rear", 2, "Binding Post Out"), ...run("ethernet", "io", "rear", 2, "NomadLink")],
   "Pathway Pathport OCTO 6401": run("dmx", "io", "rear", 8, "DMX"),
   "Pathway Pathport OCTO 6402": run("dmx", "io", "rear", 8, "DMX"),
   "Pathway Pathport OCTO 6403": run("dmx", "io", "front", 8, "DMX"),
