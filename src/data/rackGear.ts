@@ -214,6 +214,8 @@ const PORTS: Record<string, Port[]> = {
   "Extron DTP3 CrossPoint 42": [...run("hdmi", "in", "rear", 3, "In"), ...run("hdmi", "out", "rear", 2, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")],
   "Audio-Technica ATW-R3210N": [...run("xlr", "out", "rear", 1, "XLR Out"), ...run("jack", "out", "rear", 1, "Jack Out")],
   "Audio-Technica ATW-R3210": [...run("xlr", "out", "rear", 1, "XLR Out"), ...run("jack", "out", "rear", 1, "Jack Out")],
+  "Clear-Com RM-702": [...run("jack", "in", "front", 1, "Panel Mic"), ...run("xlr", "io", "front", 1, "Headset"), ...run("xlr", "io", "rear", 2, "Intercom M"), ...run("xlr", "io", "rear", 2, "Intercom F"), ...run("jack", "io", "rear", 1, "Hot Mic"), ...run("other", "io", "rear", 1, "Accessory")],
+  "Allen & Heath AHM-32": [...run("other", "in", "rear", 12, "Mic/Line In"), ...run("other", "out", "rear", 12, "Line Out"), ...run("other", "in", "rear", 2, "GPI In"), ...run("other", "out", "rear", 2, "GPO Relay"), ...run("ethernet", "io", "rear", 1, "Control"), ...run("iec", "in", "rear", 1, "Mains")],
   "Pathway PWPP RM P8 XLR5F FRONT": run("dmx", "io", "front", 8, "DMX"),
   "Pathway PWPP RM P8 RJ45EC FRONT": run("dmx", "io", "front", 8, "DMX"),
   "Pathway PWPP RM P8 RJ45EC REAR": run("dmx", "io", "rear", 8, "DMX"),
@@ -1517,6 +1519,11 @@ export const rackGear: RackDef[] = [
   g({ brand: "Blackmagic Design", name: "Teranex Express", ru: 1, watts: 42, kg: 3, kind: kind("video"), note: "1RU standards converter, less than 5 in deep. 42 W is the typical power the maker lists. ESTIMATE: weight guessed, the maker lists none.", source: "https://www.blackmagicdesign.com/products/teranex/techspecs/W-TER-01" }),
   g({ brand: "Eaton", name: "5PX 1000RT G2", ru: 2, watts: 0, kg: 20.2, kind: kind("power"), note: "1000 VA / 1000 W line-interactive UPS, 2U rack/tower, eight 5-15R outlets, 5-15P input with 10 ft cord. It supplies power rather than drawing it, so check its rating against your rack total.", source: "https://www.eaton.com/us/en-us/skuPage.5PX1000RTG2.html" }),
   g({ brand: "Hosa", name: "PDR-369 12-point XLR patchbay", ru: 1, watts: 0, kg: 1.5, kind: kind("panel"), note: "1U balanced patchbay with 12 female XLR on the front and 12 male XLR on the rear, 3.25 in deep. ESTIMATE: weight guessed.", source: "https://www.bhphotovideo.com/c/product/406947-REG/Hosa_Technology_PDR_369_PDR_369_Patch_Module.html" }),
+  g({ brand: "Middle Atlantic", name: "VT3 3U vent panel", ru: 3, watts: 0, kg: 1.4, kind: kind("panel"), note: "ESTIMATE: weight guessed, the listing gives no weight. Vented blank panel, 3 spaces.", source: "https://www.cableorganizer.com/cdn/shop/files/VT-vented-panels.pdf" }),
+  g({ brand: "Middle Atlantic", name: "VT4 4U vent panel", ru: 4, watts: 0, kg: 1.9, kind: kind("panel"), note: "ESTIMATE: weight guessed, the listing gives no weight. Vented blank panel, 4 spaces.", source: "https://www.cableorganizer.com/cdn/shop/files/VT-vented-panels.pdf" }),
+  g({ brand: "Middle Atlantic", name: "EVT-1 1U vent panel", ru: 1, watts: 0, kg: 0.5, kind: kind("panel"), note: "ESTIMATE: weight guessed, the listing gives no weight. Vented blank panel, 1 space.", source: "https://www.cableorganizer.com/cdn/shop/files/VT-vented-panels.pdf" }),
+  g({ brand: "Middle Atlantic", name: "EVT-2 2U vent panel", ru: 2, watts: 0, kg: 0.9, kind: kind("panel"), note: "ESTIMATE: weight guessed, the listing gives no weight. Vented blank panel, 2 spaces.", source: "https://www.cableorganizer.com/cdn/shop/files/VT-vented-panels.pdf" }),
+  g({ brand: "Evertz", name: "X-1202", ru: 1, watts: 40, kg: 3.5, kind: kind("video"), note: "12x2 video and audio router, 100-240 V AC. The page does not say which panel each connector is on, so none are listed.", source: "https://evertz.com/products/X-1201" }),
 ];
 
 for (const d of rackGear) {
