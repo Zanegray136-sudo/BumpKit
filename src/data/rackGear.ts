@@ -79,6 +79,11 @@ const XTI: Port[] = [...run("xlr", "in", "rear", 2, "In"), ...run("xlr", "out", 
 const K44: Port[] = [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")];
 const QDSP: Port[] = [...run("other", "in", "rear", 4, "Analog In"), ...run("ethernet", "io", "rear", 1, "Dante"), ...run("other", "out", "rear", 4, "Out"), ...run("iec", "in", "rear", 1, "Mains")];
 const PORTS: Record<string, Port[]> = {
+  "Radial LX8": run("xlr", "in", "front", 8, "XLR In"),
+  "Kramer VS-44H2": [...run("hdmi", "in", "rear", 4, "HDMI In"), ...run("hdmi", "out", "rear", 4, "HDMI Out"), ...run("ethernet", "io", "rear", 1, "Ethernet"), ...run("usb", "io", "rear", 1, "USB Prog"), ...run("usb", "out", "rear", 1, "USB 5V Charge"), ...run("other", "io", "rear", 1, "RS-232"), ...run("iec", "in", "rear", 1, "Mains")],
+  "Luminex GigaCore 10": [...run("ethernet", "io", "front", 4, "EtherCon Front"), ...run("ethernet", "io", "rear", 4, "EtherCon Rear"), ...run("fibre", "io", "front", 2, "Fibre")],
+  "Luminex GigaCore 16tf": run("ethernet", "io", "front", 12, "EtherCon"),
+  "Glensound Beatrice R16": [...run("xlr", "in", "front", 1, "Ext Mic"), ...run("jack", "out", "front", 1, "Phones"), ...run("iec", "in", "rear", 1, "Mains"), ...run("fibre", "io", "rear", 2, "SFP"), ...run("ethernet", "io", "rear", 2, "RJ45"), ...run("other", "in", "rear", 1, "Logic In DB15"), ...run("other", "out", "rear", 1, "Logic Out DB25"), ...run("other", "out", "rear", 1, "Ext Speaker Out"), ...run("other", "out", "rear", 2, "Line Out"), ...run("other", "in", "rear", 2, "Line In")],
   "Tripp Lite PDUMH15-RA": [...run("other", "out", "front", 1, "NEMA 5-15R Front"), ...run("other", "out", "rear", 12, "NEMA 5-15R Rear")],
   "Middle Atlantic PD-815RA-PL": run("other", "out", "rear", 8, "Outlet"),
   "Aviom D800 v2": [...run("ethernet", "out", "front", 8, "A-Net To Mixers"), ...run("ethernet", "out", "rear", 1, "A-Net Out")],
