@@ -79,6 +79,7 @@ const XTI: Port[] = [...run("xlr", "in", "rear", 2, "In"), ...run("xlr", "out", 
 const K44: Port[] = [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")];
 const QDSP: Port[] = [...run("other", "in", "rear", 4, "Analog In"), ...run("ethernet", "io", "rear", 1, "Dante"), ...run("other", "out", "rear", 4, "Out"), ...run("iec", "in", "rear", 1, "Mains")];
 const PORTS: Record<string, Port[]> = {
+  "Hosa PDR-369 12-point XLR patchbay": through("xlr", 12),
   "Ubiquiti UniFi US-24": [...run("ethernet", "io", "front", 24, "RJ45"), ...run("fibre", "io", "front", 2, "SFP"), ...run("other", "io", "rear", 1, "Console"), ...run("iec", "in", "rear", 1, "AC In")],
   "Shure SLXD4Q+": [...run("xlr", "out", "rear", 4, "XLR Out"), ...run("jack", "out", "rear", 4, "Jack Out"), ...run("ethernet", "io", "rear", 2, "Ethernet")],
   "Listen Technologies LT-82-01 ListenIR Transmitter": [...run("xlr", "in", "rear", 1, "Combo In"), ...run("other", "in", "rear", 2, "RCA In"), ...run("other", "out", "rear", 2, "RCA Mix Out"), ...run("jack", "out", "front", 1, "Monitor")],
@@ -1514,6 +1515,8 @@ export const rackGear: RackDef[] = [
   g({ brand: "Blackmagic Design", name: "Cloud Store Max 24TB", ru: 1, watts: 150, kg: 8, kind: kind("other"), note: "1RU network storage with 4 x 10G BASE-T and 1 x 100G QSFP28. 150 W is the listed power usage. ESTIMATE: weight guessed, the maker lists none.", source: "https://www.blackmagicdesign.com/products/blackmagiccloudstore/techspecs" }),
   g({ brand: "Blackmagic Design", name: "Cloud Store Max 48TB", ru: 1, watts: 150, kg: 8, kind: kind("other"), note: "1RU network storage with 4 x 10G BASE-T and 1 x 100G QSFP28. 150 W is the listed power usage. ESTIMATE: weight guessed, the maker lists none.", source: "https://www.blackmagicdesign.com/products/blackmagiccloudstore/techspecs" }),
   g({ brand: "Blackmagic Design", name: "Teranex Express", ru: 1, watts: 42, kg: 3, kind: kind("video"), note: "1RU standards converter, less than 5 in deep. 42 W is the typical power the maker lists. ESTIMATE: weight guessed, the maker lists none.", source: "https://www.blackmagicdesign.com/products/teranex/techspecs/W-TER-01" }),
+  g({ brand: "Eaton", name: "5PX 1000RT G2", ru: 2, watts: 0, kg: 20.2, kind: kind("power"), note: "1000 VA / 1000 W line-interactive UPS, 2U rack/tower, eight 5-15R outlets, 5-15P input with 10 ft cord. It supplies power rather than drawing it, so check its rating against your rack total.", source: "https://www.eaton.com/us/en-us/skuPage.5PX1000RTG2.html" }),
+  g({ brand: "Hosa", name: "PDR-369 12-point XLR patchbay", ru: 1, watts: 0, kg: 1.5, kind: kind("panel"), note: "1U balanced patchbay with 12 female XLR on the front and 12 male XLR on the rear, 3.25 in deep. ESTIMATE: weight guessed.", source: "https://www.bhphotovideo.com/c/product/406947-REG/Hosa_Technology_PDR_369_PDR_369_Patch_Module.html" }),
 ];
 
 for (const d of rackGear) {
