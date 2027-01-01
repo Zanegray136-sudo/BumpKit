@@ -97,6 +97,11 @@ const PORTS: Record<string, Port[]> = {
   "Sennheiser EM 2050": run("jack", "out", "front", 1, "Phones"),
   "Extron DMP 128 FlexPlus C AT": [...run("other", "in", "rear", 4, "Mic/Line In"), ...run("other", "out", "rear", 8, "Out"), ...run("ethernet", "io", "rear", 2, "Dante"), ...run("ethernet", "io", "rear", 1, "LAN"), ...run("ethernet", "io", "rear", 1, "EXP"), ...run("usb", "io", "front", 1, "USB Control"), ...run("usb", "io", "rear", 1, "USB Audio")],
   "Mackie DL32R": [...run("xlr", "in", "front", 24, "Mic In"), ...run("xlr", "in", "front", 8, "Combo In"), ...run("xlr", "out", "front", 14, "Line Out"), ...run("xlr", "out", "front", 1, "AES Out"), ...run("jack", "out", "front", 2, "Monitor Out"), ...run("jack", "out", "front", 1, "Phones"), ...run("iec", "in", "rear", 1, "Mains"), ...run("ethernet", "io", "rear", 1, "LAN"), ...run("usb", "io", "rear", 1, "USB A"), ...run("usb", "io", "rear", 1, "USB B")],
+  "Hammond 1589T8C1BKRR": run("other", "out", "rear", 8, "5-20R"),
+  "Hammond 1589H8F1BKRR": run("other", "out", "rear", 8, "5-20R"),
+  "Hammond 1589H8G1BKRR": run("other", "out", "rear", 8, "5-20R"),
+  "Hammond 1589T6C1BKRR": run("other", "out", "rear", 6, "5-20R"),
+  "Hammond 1589H12G1BKX": [...run("other", "out", "front", 6, "F 5-20R"), ...run("other", "out", "rear", 6, "R 5-20R")],
   "Rolls RA163": [...run("xlr", "in", "rear", 2, "XLR In"), ...run("xlr", "out", "rear", 8, "XLR Out")],
   "Middle Atlantic PDS-615R": run("other", "out", "rear", 6, "Sequenced Outlet"),
   "Furman PL-8 Pro II": [...run("other", "out", "rear", 8, "Outlet"), ...run("other", "out", "front", 1, "Front Outlet")],
@@ -1432,6 +1437,15 @@ export const rackGear: RackDef[] = [
   g({ brand: "Cobalt Digital", name: "OGX-FR-CN-P", ru: 2, watts: 600, kg: 9, kind: kind("video"), note: "2RU openGear frame with 20 card slots, cooling and advanced networking. 600 W is the frame's total power capacity, not the draw. ESTIMATE: weight guessed, the page does not state it. Rear I/O depends on the modules fitted, so no ports are added.", source: "https://cobaltdigital.com/wp-content/uploads/2024/05/oGxFrame_datasht-newCG_1-16-19.pdf" }),
   g({ brand: "Ross Video", name: "Ultripower", ru: 1, watts: 1200, kg: 3.24, kind: kind("power"), note: "1RU power supply chassis with front-loading hot-swap 1200 W modules, 3.24 kg with one module. ESTIMATE: 1200 W is the maximum output rating, the input draw is not listed. Outputs are 15 VDC at 300 W per connector.", source: "https://documentation.rossvideo.com/files/Cut%20Sheets/Production%20Switchers/Carbonite%20Ultra/Ultripower%20Cutsheet.pdf" }),
   g({ brand: "Clear-Com", name: "V-Series VI-PNLB-12R", ru: 1, watts: 15, kg: 2.5, kind: kind("audio"), note: "1RU Iris V-Series 12-key rack intercom panel. ESTIMATE: power and weight guessed, the page lists neither. Connectors as listed on the maker's page, front and rear.", source: "https://clearcom.com/Products/Details/vi-pnlb-12r" }),
+  g({ brand: "Datavideo", name: "PD-2A", ru: 1, watts: 0, kg: 4.9, kind: kind("power"), note: "1RU 12 V DC power distribution: eight XLR DC outputs (4 x 3 A, 2 x 5 A, 2 x 10 A shared), 100-240 V AC in. It distributes power, so watts stay at 0.", source: "https://www.bhphotovideo.com/c/product/1064521-REG/datavideo_pd_2a_1ru_19_rack.html" }),
+  g({ brand: "Hammond", name: "1589T8C1BKRR", ru: 1, watts: 0, kg: 1.81, kind: kind("power"), note: "20 A 120 V rackmount PDU, 8 rear 5-20R outlets, 15 ft cord. Weight is the shipping weight. It distributes power, so watts stay at 0.", source: "https://www.hammfg.com/part/1589T8C1BKRR" }),
+  g({ brand: "Hammond", name: "1589H8F1BKRR", ru: 1, watts: 0, kg: 1.81, kind: kind("power"), note: "20 A 120 V rackmount PDU, 8 rear 5-20R outlets, 15 ft cord. Weight is the shipping weight. It distributes power, so watts stay at 0.", source: "https://www.hammfg.com/part/1589H8F1BKRR" }),
+  g({ brand: "Hammond", name: "1589H8G1BKRR", ru: 1, watts: 0, kg: 1.81, kind: kind("power"), note: "20 A 120 V rackmount PDU, 8 rear 5-20R outlets, 15 ft cord. Weight is the shipping weight. It distributes power, so watts stay at 0.", source: "https://www.hammfg.com/part/1589H8G1BKRR" }),
+  g({ brand: "Hammond", name: "1589T6C1BKRR", ru: 1, watts: 0, kg: 1.81, kind: kind("power"), note: "20 A 120 V rackmount PDU, 6 rear 5-20R outlets, 15 ft cord. Weight is the shipping weight. It distributes power, so watts stay at 0.", source: "https://www.hammfg.com/part/1589T6C1BKRR" }),
+  g({ brand: "Hammond", name: "1589H12G1BKX", ru: 1, watts: 0, kg: 2.04, kind: kind("power"), note: "20 A 120 V rackmount PDU, 12 outlets (6 front, 6 rear) 5-20R, 15 ft cord. Weight is the shipping weight. It distributes power, so watts stay at 0.", source: "https://www.hammfg.com/part/1589H12G1BKX" }),
+  g({ brand: "Extron", name: "ISS 506", ru: 2, watts: 35, kg: 3.9, kind: kind("video"), note: "2U seamless presentation switcher. 35 W and 3.9 kg from the maker's listing.", source: "https://azwebdev.extron.com/product/printable.aspx?id=iss506" }),
+  g({ brand: "Extron", name: "IN1508", ru: 1, watts: 30, kg: 1.8, kind: kind("video"), note: "1U scaler with 8 stereo audio inputs. 30 W and 1.8 kg from the maker's listing.", source: "https://azwebdev.extron.com/product/printable.aspx?id=in1508" }),
+  g({ brand: "Extron", name: "USP 507", ru: 1, watts: 30, kg: 3.1, kind: kind("video"), note: "1U universal scaler/switcher. 30 W and 3.1 kg from the maker's listing.", source: "https://azwebdev.extron.com/product/printable.aspx?id=usp507" }),
 ];
 
 for (const d of rackGear) {
