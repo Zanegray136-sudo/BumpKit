@@ -147,7 +147,11 @@ const PORTS: Record<string, Port[]> = {
   "QSC GX5": [...run("xlr", "in", "rear", 2, "XLR In"), ...run("jack", "in", "rear", 2, "TRS In"), ...run("speakon", "out", "rear", 2, "Out")],
   "QSC PLX2 2502": [...run("xlr", "in", "rear", 2, "XLR In"), ...run("jack", "in", "rear", 2, "TRS In"), ...run("speakon", "out", "rear", 2, "Out")],
   "QSC PLX2 3602": [...run("xlr", "in", "rear", 2, "XLR In"), ...run("jack", "in", "rear", 2, "TRS In"), ...run("speakon", "out", "rear", 2, "Out")],
-  "SSL SB 32.24 Dante stagebox": [...run("xlr", "in", "front", 32, "Mic In"), ...run("xlr", "out", "front", 16, "Line Out")],
+  "SSL A16.D16": run("ethernet", "io", "front", 1, "Dante"),
+  "SSL A32": [...run("ethernet", "io", "front", 1, "Dante"), ...run("other", "in", "rear", 4, "Analogue In D-sub"), ...run("other", "out", "rear", 4, "Analogue Out D-sub")],
+  "SSL D64": [...run("ethernet", "io", "front", 1, "Dante"), ...run("other", "io", "rear", 8, "AES D-sub")],
+  "SSL GPIO 32": [...run("ethernet", "io", "front", 1, "Dante"), ...run("other", "io", "rear", 8, "GPIO D-sub")],
+  "SSL SB 32.24 Dante stagebox": [...run("xlr", "in", "front", 32, "Mic In"), ...run("xlr", "in", "front", 4, "AES In"), ...run("xlr", "out", "front", 16, "Line Out"), ...run("xlr", "out", "front", 4, "AES Out"), ...run("iec", "in", "rear", 2, "Mains"), ...run("ethernet", "io", "rear", 2, "Dante")],
   "Cloud CX261": [...run("jack", "in", "rear", 12, "Line In RCA"), ...run("other", "in", "rear", 2, "Mic In"), ...run("other", "out", "rear", 2, "Main Out"), ...run("other", "out", "rear", 1, "Aux Out"), ...run("jack", "in", "front", 1, "3.5mm In")],
   "Cloud CX263": [...run("jack", "in", "rear", 12, "Line In RCA"), ...run("other", "in", "rear", 2, "Mic In"), ...run("other", "out", "rear", 3, "Zone Out")],
   "Cloud CX163": [...run("jack", "in", "rear", 12, "Line In RCA"), ...run("other", "in", "rear", 1, "Mic In"), ...run("other", "out", "rear", 2, "Zone Out"), ...run("other", "out", "rear", 1, "Utility Out")],
@@ -155,7 +159,7 @@ const PORTS: Record<string, Port[]> = {
   "SSL SB i16 Dante stagebox": [...run("xlr", "in", "front", 16, "Mic In"), ...run("iec", "in", "rear", 2, "Mains"), ...run("ethernet", "io", "rear", 2, "Dante"), ...run("ethernet", "io", "rear", 2, "Network Ext")],
   "SSL SB 8.8 Dante stagebox": [...run("xlr", "in", "front", 8, "Mic In"), ...run("xlr", "out", "front", 8, "Line Out"), ...run("iec", "in", "rear", 2, "Mains"), ...run("ethernet", "io", "rear", 2, "Dante"), ...run("ethernet", "io", "rear", 2, "Network Ext")],
   "PIXERA two Gen2": [...run("usb", "io", "front", 2, "USB3 Front"), ...run("usb", "io", "rear", 2, "USB3 Rear"), ...run("usb", "io", "rear", 2, "USB2 Rear")],
-  "SSL SB 16.12 Dante stagebox": [...run("xlr", "in", "front", 16, "Mic In"), ...run("xlr", "in", "front", 2, "AES In"), ...run("xlr", "out", "front", 8, "Line Out"), ...run("xlr", "out", "front", 2, "AES Out")],
+  "SSL SB 16.12 Dante stagebox": [...run("xlr", "in", "front", 16, "Mic In"), ...run("xlr", "in", "front", 2, "AES In"), ...run("xlr", "out", "front", 8, "Line Out"), ...run("xlr", "out", "front", 2, "AES Out"), ...run("iec", "in", "rear", 2, "Mains"), ...run("ethernet", "io", "rear", 2, "Dante")],
   "Extron IN1804": [...run("other", "io", "rear", 1, "RS-232"), ...run("usb", "io", "front", 1, "USB")],
   "Extron IN1804 DI": [...run("other", "io", "rear", 1, "RS-232"), ...run("usb", "io", "front", 1, "USB")],
   "Extron IN1804 DO": [...run("other", "io", "rear", 1, "RS-232"), ...run("usb", "io", "front", 1, "USB")],
@@ -1447,6 +1451,10 @@ export const rackGear: RackDef[] = [
   g({ brand: "Extron", name: "ISS 506", ru: 2, watts: 35, kg: 3.9, kind: kind("video"), note: "2U seamless presentation switcher. 35 W and 3.9 kg from the maker's listing.", source: "https://azwebdev.extron.com/product/printable.aspx?id=iss506" }),
   g({ brand: "Extron", name: "IN1508", ru: 1, watts: 30, kg: 1.8, kind: kind("video"), note: "1U scaler with 8 stereo audio inputs. 30 W and 1.8 kg from the maker's listing.", source: "https://azwebdev.extron.com/product/printable.aspx?id=in1508" }),
   g({ brand: "Extron", name: "USP 507", ru: 1, watts: 30, kg: 3.1, kind: kind("video"), note: "1U universal scaler/switcher. 30 W and 3.1 kg from the maker's listing.", source: "https://azwebdev.extron.com/product/printable.aspx?id=usp507" }),
+  g({ brand: "SSL", name: "A16.D16", ru: 2, watts: 100, kg: 9.5, kind: kind("audio"), note: "Network I/O Dante converter, 16 analogue in, 16 analogue out and 16 AES channels. 2U, 9.5 kg. 100 W is the maker's 'less than 100 W' figure. Connector grouping on the rear is not stated, so only the Dante port is patched.", source: "https://www.solidstatelogic.com/assets/uploads/downloads/Mixed%20Format/A16.D16,%20A32,%20D64%20and%20GPIO%2032%20User%20Guide%20(Rev%201.2).pdf" }),
+  g({ brand: "SSL", name: "A32", ru: 2, watts: 100, kg: 9.5, kind: kind("audio"), note: "Network I/O Dante converter, 32 analogue channels on rear D-sub connectors. 2U, 9.5 kg. 100 W is the maker's 'less than 100 W' figure. Rear has 8 25-pin D-subs (4 in, 4 out).", source: "https://www.solidstatelogic.com/assets/uploads/downloads/Mixed%20Format/A16.D16,%20A32,%20D64%20and%20GPIO%2032%20User%20Guide%20(Rev%201.2).pdf" }),
+  g({ brand: "SSL", name: "D64", ru: 2, watts: 100, kg: 9.5, kind: kind("audio"), note: "Network I/O Dante converter, 64 AES channels on rear D-sub connectors. 2U, 9.5 kg. 100 W is the maker's 'less than 100 W' figure. Rear has 8 25-pin D-subs (AES I/O).", source: "https://www.solidstatelogic.com/assets/uploads/downloads/Mixed%20Format/A16.D16,%20A32,%20D64%20and%20GPIO%2032%20User%20Guide%20(Rev%201.2).pdf" }),
+  g({ brand: "SSL", name: "GPIO 32", ru: 2, watts: 100, kg: 9.5, kind: kind("other"), note: "Network I/O Dante GPIO interface, 32 GPIO on rear D-sub connectors. 2U, 9.5 kg. 100 W is the maker's 'less than 100 W' figure. Rear has 8 25-pin D-subs (GPIO).", source: "https://www.solidstatelogic.com/assets/uploads/downloads/Mixed%20Format/A16.D16,%20A32,%20D64%20and%20GPIO%2032%20User%20Guide%20(Rev%201.2).pdf" }),
 ];
 
 for (const d of rackGear) {
