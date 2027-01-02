@@ -144,6 +144,7 @@ const PORTS: Record<string, Port[]> = {
   "Pathway Pathport OCTO 6406": run("dmx", "io", "rear", 8, "DMX"),
   "Pathway Pathport OCTO 6407": run("dmx", "io", "front", 8, "DMX"),
   "Sennheiser EW-DX EM 2": [...run("xlr", "out", "rear", 2, "XLR Out"), ...run("jack", "out", "rear", 2, "Jack Out"), ...run("other", "in", "rear", 2, "Antenna"), ...run("ethernet", "io", "rear", 1, "PoE LAN"), ...run("jack", "out", "front", 1, "Phones")],
+  "Furman P-1800 PF R": run("other", "out", "rear", 8, "Outlet"),
   "Crestron DM-MD8X8": run("ethernet", "io", "rear", 1, "LAN"),
   "Crestron DM-MD16X16": run("ethernet", "io", "rear", 1, "LAN"),
   "RTS OMS Basic 4-Channel (RTSOMSBASC4M)": [...run("xlr", "io", "front", 1, "Headset"), ...run("xlr", "io", "rear", 4, "2-Wire"), ...run("ethernet", "io", "rear", 4, "AIO 4-Wire"), ...run("xlr", "in", "rear", 2, "PGM"), ...run("xlr", "out", "rear", 1, "Stage Announce")],
@@ -1701,6 +1702,12 @@ export const rackGear: RackDef[] = [
   g({ brand: "Rupert Neve Designs", name: "Portico II Channel", ru: 2, watts: 30, kg: 9.1, kind: kind("audio"), note: "2U channel strip with mic pre, compressor and EQ, 20 lb. ESTIMATE: power guessed, the listing gives none. Connectors are listed without panel sides, so none are patched.", source: "https://www.perfectcircuit.com/rupert-neve-designs-portico-ii-channel-strip.html" }),
   g({ brand: "Warm Audio", name: "WA73-EQ", ru: 1, watts: 20, kg: 3, kind: kind("audio"), note: "1U single-channel 1073-style mic preamp and EQ with internal IEC supply. ESTIMATE: power and weight guessed, neither is listed. Connectors are listed without panel sides, so none are patched.", source: "https://www.sweetwater.com/store/detail/WA73EQd3" }),
   g({ brand: "Clear-Com", name: "FSII-BASE-II-5", ru: 1, watts: 48, kg: 2.5, kind: kind("audio"), note: "FreeSpeak II 5-beltpack base station, 1U, 5.57 lb. 48 W is the listed 12 V 4 A maximum draw. Rear shows 4 XLR partyline, 4 RJ45 4-wire, program in, stage announce out, 2 LAN and a GPIO relay; the SFP and DECT sync ports are not counted.", source: "https://clearcom.com/DownloadCenter/datasheets/FreeSpeakII/FSII-BASE-II-5_FreeSpeakII_BaseStation_5up_Datasheet.pdf" }),
+  g({ brand: "Furman", name: "P-1800 PF R", ru: 1, watts: 0, kg: 5.9, kind: kind("power"), note: "15 A power conditioner with power factor technology, 13 lb listed. 8 rear outlets plus a front USB outlet. Passes power through, so watts is 0.", source: "https://jbanda.com/wp-content/uploads/2021/09/Furman_P-1800PFR_Datasheet.pdf" }),
+  g({ brand: "Yamaha", name: "TF-RACK", ru: 3, watts: 85, kg: 9.2, kind: kind("audio"), note: "16 mic/line input digital mixer, 132 mm high (about 3U), 85 W listed. Connectors are listed without panel sides, so none are added.", source: "https://data.yamaha.com/files/download/other_assets/9/1201359/TF-RACK_SpecSheet.pdf" }),
+  g({ brand: "Lynx", name: "Aurora(n) 16 TB3", ru: 1, watts: 30, kg: 3.2, kind: kind("audio"), note: "ESTIMATE: power guessed, the listing gives none. 16 channel AD/DA converter with Thunderbolt 3, 1U, 7.1 lb. Connectors are listed without panel sides, so none are added.", source: "https://fullcompass.com/prod/602250-lynx-studio-technology-aurora-n-16-tb3-16-channel-ad-da-converter-with-thunderbolt-3-interface" }),
+  g({ brand: "Switchcraft", name: "StudioPatch 9625", ru: 1, watts: 0, kg: 2, kind: kind("panel"), note: "1U 96-point bantam patchbay in 2 rows of 48. ESTIMATE: weight guessed, the listing gives none. Jack mapping to the rear DB25s is not listed, so no connectors are added.", source: "https://www.bhphotovideo.com/c/product/929611-REG/switchcraft_9625_96_point_studiopatch_series.html" }),
+  g({ brand: "Leviton", name: "69586-U24", ru: 1, watts: 0, kg: 1, kind: kind("panel"), note: "1U 24-port Cat 6 flat patch panel. ESTIMATE: weight guessed, the listing gives none.", source: "https://leviton.com/products/69586-U24" }),
+  g({ brand: "Eaton", name: "N252-024", ru: 1, watts: 0, kg: 0.4, kind: kind("panel"), note: "1U 24-port Cat 6 110-punchdown patch panel, 0.9 lb listed.", source: "https://www.eaton.com/us/en-us/skuPage.N252-024.html" }),
 ];
 
 for (const d of rackGear) {
