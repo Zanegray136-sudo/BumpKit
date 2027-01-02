@@ -79,6 +79,8 @@ const XTI: Port[] = [...run("xlr", "in", "rear", 2, "In"), ...run("xlr", "out", 
 const K44: Port[] = [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")];
 const QDSP: Port[] = [...run("other", "in", "rear", 4, "Analog In"), ...run("ethernet", "io", "rear", 1, "Dante"), ...run("other", "out", "rear", 4, "Out"), ...run("iec", "in", "rear", 1, "Mains")];
 const PORTS: Record<string, Port[]> = {
+  "Middle Atlantic UPS-1000R": run("other", "out", "rear", 8, "NEMA 5-15R"),
+  "Middle Atlantic UPS-2200R": run("other", "out", "rear", 8, "NEMA 5-20R"),
   "Clear-Com MS-702": [...run("jack", "in", "front", 1, "Panel Mic"), ...run("xlr", "io", "front", 1, "Headset"), ...run("xlr", "io", "rear", 6, "Partyline"), ...run("xlr", "out", "rear", 1, "Announce Out"), ...run("jack", "out", "rear", 1, "Announce Relay"), ...run("xlr", "in", "rear", 1, "Program In"), ...run("jack", "io", "rear", 1, "Hot Mic IFB"), ...run("iec", "in", "rear", 1, "AC")],
   "Powersoft Duecanali 1604": [...run("iec", "in", "rear", 1, "Mains"), ...run("other", "in", "rear", 1, "Analog In"), ...run("other", "in", "rear", 1, "GPI"), ...run("other", "out", "rear", 1, "GPO"), ...run("ethernet", "io", "rear", 1, "Dante"), ...run("ethernet", "io", "rear", 1, "Control"), ...run("usb", "io", "front", 1, "Service USB")],
   "dbx DriveRack 260": [...run("xlr", "in", "rear", 2, "XLR In"), ...run("xlr", "in", "rear", 1, "RTA Mic In"), ...run("xlr", "out", "rear", 6, "XLR Out")],
@@ -1755,6 +1757,8 @@ export const rackGear: RackDef[] = [
   g({ brand: "Panduit", name: "NKA6XPPG48Y", ru: 1, watts: 0, kg: 1.07, kind: kind("panel"), note: "NetKey Cat 6A 48-port angled patch panel, 2.36 lb from the datasheet. ESTIMATE: 1U guessed from a 1.75 inch height. Passive, so watts are 0.", source: "https://mouser.com/datasheet/2/319/100621430-1663948.pdf" }),
   g({ brand: "Tripp Lite", name: "N252-048-1U-6A", ru: 1, watts: 0, kg: 1.85, kind: kind("panel"), note: "48-port Cat 6A patch panel with front RJ45 ports. 1.85 kg is the shipping weight. Passive, so watts are 0.", source: "https://assets.tripplite.com/product-pdfs/en/n2520481u6a.pdf" }),
   g({ brand: "RTS", name: "ODIN 16", ru: 1, watts: 47, kg: 5.2, kind: kind("audio"), note: "OMNEO 16-port digital matrix intercom, 1RU. 47 W maximum at 120 VAC and 5.2 kg from the listing.", source: "https://www.markertek.com/product/rts-odin16nocord/rts-odin16nocord-odin-omneo-16-port-rack-mountable-intercom-digital-matrix" }),
+  g({ brand: "Middle Atlantic", name: "UPS-1000R", ru: 2, watts: 0, kg: 30.8, kind: kind("power"), note: "2U rackmount UPS, 1000 VA / 750 W, eight NEMA 5-15R outlets on the rear, 68 lb listed. It supplies power rather than drawing it, so watts stay at 0.", source: "https://www.fullcompass.com/common/files/12471-UPSSeriesDataSheet.pdf" }),
+  g({ brand: "Middle Atlantic", name: "UPS-2200R", ru: 2, watts: 0, kg: 34.9, kind: kind("power"), note: "2U rackmount UPS, 2150 VA / 1650 W, eight NEMA 5-20R outlets on the rear, 77 lb listed. It supplies power rather than drawing it, so watts stay at 0.", source: "https://www.fullcompass.com/common/files/12471-UPSSeriesDataSheet.pdf" }),
 ];
 
 for (const d of rackGear) {
