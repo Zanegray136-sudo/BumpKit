@@ -265,6 +265,7 @@ const PORTS: Record<string, Port[]> = {
   "Middle Atlantic PD-815R-PL": run("other", "out", "rear", 8, "Outlet"),
   "Tripp Lite RS1215": [...run("other", "out", "rear", 6, "Outlet"), ...run("other", "out", "front", 6, "Front Outlet")],
   "Tripp Lite RS0615-R": run("other", "out", "rear", 6, "Outlet"),
+  "QSC Q-SYS Core 24f": [...run("other", "io", "rear", 2, "RS-232"), ...run("usb", "io", "rear", 2, "USB-A Device"), ...run("usb", "io", "rear", 1, "USB-C Device"), ...run("ethernet", "io", "rear", 4, "LAN")],
   "Extron DTP3 CrossPoint 42": [...run("hdmi", "in", "rear", 3, "In"), ...run("hdmi", "out", "rear", 2, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")],
   "Audio-Technica ATW-R3210N": [...run("xlr", "out", "rear", 1, "XLR Out"), ...run("jack", "out", "rear", 1, "Jack Out")],
   "Audio-Technica ATW-R3210": [...run("xlr", "out", "rear", 1, "XLR Out"), ...run("jack", "out", "rear", 1, "Jack Out")],
