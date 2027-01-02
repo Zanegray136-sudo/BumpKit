@@ -305,6 +305,8 @@ const PORTS: Record<string, Port[]> = {
   "Lex Products PRM3IN-1CC12GN": run("powercon", "out", "rear", 12, "Out"),
   "Lex Products PRM1TNTN-8CA": run("powercon", "in", "rear", 2, "In"),
   "Motion Labs 3-Space Rac Pac (powerCON)": run("powercon", "out", "rear", 12, "Out"),
+  "Crestron DM-NVX-350": [...run("usb", "io", "rear", 1, "USB Device"), ...run("usb", "io", "rear", 1, "USB Host"), ...run("ethernet", "io", "rear", 2, "LAN"), ...run("fibre", "io", "rear", 1, "SFP"), ...run("hdmi", "in", "rear", 2, "HDMI In"), ...run("hdmi", "out", "rear", 1, "HDMI Out"), ...run("other", "io", "rear", 1, "Audio I/O"), ...run("other", "io", "front", 1, "Console RS-232"), ...run("usb", "io", "front", 1, "Console USB"), ...run("other", "io", "front", 1, "IR"), ...run("other", "io", "front", 1, "COM"), ...run("other", "in", "front", 1, "DC In")],
+  "Crestron DM-NVX-D30": [...run("usb", "io", "front", 1, "Console USB"), ...run("ethernet", "io", "front", 1, "LAN"), ...run("hdmi", "out", "front", 1, "HDMI Out"), ...run("other", "out", "front", 1, "Audio"), ...run("other", "io", "rear", 1, "IR"), ...run("other", "io", "rear", 1, "COM"), ...run("other", "in", "rear", 1, "DC In")],
   "Crestron DM-NVX-E30": [...run("hdmi", "in", "rear", 1, "In"), ...run("ethernet", "io", "rear", 1, "LAN")],
   "Yamaha Rio3224-D2": [...run("xlr", "in", "front", 32, "In"), ...run("xlr", "out", "front", 16, "Out"), ...run("xlr", "out", "front", 8, "AES"), ...run("ethernet", "io", "front", 2, "Dante")],
   "Yamaha Rio1608-D2": [...run("xlr", "in", "front", 16, "In"), ...run("xlr", "out", "front", 8, "Out"), ...run("ethernet", "io", "front", 2, "Dante")],
@@ -1759,6 +1761,8 @@ export const rackGear: RackDef[] = [
   g({ brand: "RTS", name: "ODIN 16", ru: 1, watts: 47, kg: 5.2, kind: kind("audio"), note: "OMNEO 16-port digital matrix intercom, 1RU. 47 W maximum at 120 VAC and 5.2 kg from the listing.", source: "https://www.markertek.com/product/rts-odin16nocord/rts-odin16nocord-odin-omneo-16-port-rack-mountable-intercom-digital-matrix" }),
   g({ brand: "Middle Atlantic", name: "UPS-1000R", ru: 2, watts: 0, kg: 30.8, kind: kind("power"), note: "2U rackmount UPS, 1000 VA / 750 W, eight NEMA 5-15R outlets on the rear, 68 lb listed. It supplies power rather than drawing it, so watts stay at 0.", source: "https://www.fullcompass.com/common/files/12471-UPSSeriesDataSheet.pdf" }),
   g({ brand: "Middle Atlantic", name: "UPS-2200R", ru: 2, watts: 0, kg: 34.9, kind: kind("power"), note: "2U rackmount UPS, 2150 VA / 1650 W, eight NEMA 5-20R outlets on the rear, 77 lb listed. It supplies power rather than drawing it, so watts stay at 0.", source: "https://www.fullcompass.com/common/files/12471-UPSSeriesDataSheet.pdf" }),
+  g({ brand: "Christie", name: "Spyder X80", ru: 6, watts: 1680, kg: 36.17, kind: kind("video"), note: "8 x 8 4K60 image processor, 6RU. 1,680 W maximum (14 A at 90-264 V) and 79.75 lb from the retailer listing. Input and output cards are modular (DisplayPort, HDMI 2.0, 12G-SDI), so no fixed connector counts are given.", source: "https://www.fullcompass.com/prod/641634-christie-120-075103-01-spyder-x80-8-x-8-4k60-image-processor-taa" }),
+  g({ brand: "PIXERA", name: "four Quad RS", ru: 4, watts: 800, kg: 13.1, kind: kind("video"), note: "4RU media server with four licensed video outputs, four physical DisplayPort 1.4a, up to 5120 x 2880. 800 W and 13.1 kg (chassis only) from the retailer listing.", source: "https://www.bhphotovideo.com/c/product/1900619-REG/pixera_px4_rs_four_quad_rs_4u.html" }),
 ];
 
 for (const d of rackGear) {
