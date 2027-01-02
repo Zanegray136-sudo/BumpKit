@@ -479,6 +479,11 @@ const PORTS: Record<string, Port[]> = {
   "Biamp TesiraFORTÉ DAN VT": [...run("other", "in", "rear", 12, "In"), ...run("other", "out", "rear", 8, "Out")],
   "Biamp TesiraFORTÉ AVB VT4": [...run("other", "in", "rear", 4, "In"), ...run("other", "out", "rear", 4, "Out")],
   "Biamp TesiraFORTÉ DAN VT4": [...run("other", "in", "rear", 4, "In"), ...run("other", "out", "rear", 4, "Out")],
+  "Atlona AT-UHD-CLSO-612ED": [...run("hdmi", "in", "rear", 2, "HDMI In"), ...run("other", "in", "rear", 2, "HDBaseT In"), ...run("other", "in", "rear", 2, "VGA In"), ...run("hdmi", "out", "rear", 1, "HDMI Out"), ...run("other", "out", "rear", 1, "HDBaseT Out"), ...run("ethernet", "io", "rear", 1, "LAN")],
+  "Doug Fleenor NODE16-RACKMOUNT": [...run("xlr", "out", "rear", 16, "DMX Out"), ...run("ethernet", "in", "front", 1, "Ethernet In")],
+  "Belden CAT 6 UHD PP 48 1U": through("ethernet", 48),
+  "Panduit NKA6XPPG48Y": through("ethernet", 48),
+  "Tripp Lite N252-048-1U-6A": through("ethernet", 48),
 };
 
 export const rackGear: RackDef[] = [
@@ -1742,6 +1747,14 @@ export const rackGear: RackDef[] = [
   g({ brand: "Middle Atlantic", name: "VTP1 1U slotted vent panel", ru: 1, watts: 0, kg: 0.45, kind: kind("panel"), note: "1U flanged aluminium slotted vent panel with 20% open area. ESTIMATE: weight guessed from a listed package weight of about 1 lb.", source: "https://www.abt.com/Middle-Atlantic-Vent-Panel-1-RU-Rack-Slotted-with-20-Open-Area-VTP1/p/202096.html" }),
   g({ brand: "Middle Atlantic", name: "TFP2 fan panel", ru: 3, watts: 0, kg: 2, kind: kind("panel"), note: "3U panel that takes two 4.5 inch fans, fans not included. The listing says it is no longer available. ESTIMATE: weight guessed and power taken as 0 because no fans are supplied.", source: "https://www.long-mcquade.com/104887/Pro-Audio---Recording/Accessories/Middle-Atlantic/Fan-Panel-for-Two-4-5---Fans.htm" }),
   g({ brand: "Haivision", name: "MB21X chassis", ru: 4, watts: 600, kg: 14.5, kind: kind("video"), note: "4U chassis for up to 21 Makito X blades, empty weight 14.52 kg. 600 W is the listed maximum of the internal supply with blades fitted; no connectors are patched.", source: "https://www.haivision.com/wp-content/uploads/haivision-makito-x-series-datasheet.pdf" }),
+  g({ brand: "Furman", name: "PL-PRO C", ru: 1, watts: 0, kg: 5.44, kind: kind("power"), note: "20 A rack power conditioner with voltmeter, NEMA 5-20P plug. 5.44 kg from the listing. It passes power through, so watts stay at 0.", source: "https://www.bhphotovideo.com/c/product/584428-REG/Furman_PL_PRO_C_PL_PRO_C_Power_Conditioner.html" }),
+  g({ brand: "Lowell", name: "ACR-SEQ4-1509", ru: 1, watts: 0, kg: 5.44, kind: kind("power"), note: "15 A sequencing power panel, 9 outlets (6 switched, 3 unswitched). 12 lb from the listing. Power passes through, so watts stay at 0.", source: "https://www.adorama.com/lowell-acr-seq4-1509-rackmount-power-panel-sequencer/p/lwacseq41509" }),
+  g({ brand: "Atlona", name: "AT-UHD-CLSO-612ED", ru: 1, watts: 43, kg: 3.22, kind: kind("video"), note: "6x2 4K switcher with HDMI, HDBaseT and VGA inputs. 43 W and 3.22 kg from the manual.", source: "https://www.snapav.com/wcsstore/ExtendedSitesCatalogAssetStore/attachments/documents/MediaDistribution/ManualsAndGuides/AT-UHD-CLSO-612ED_Manual.pdf" }),
+  g({ brand: "Doug Fleenor", name: "NODE16-RACKMOUNT", ru: 1, watts: 30, kg: 2.95, kind: kind("lighting"), note: "16-port Ethernet to DMX interface. 30 W and 6.5 lb from the listing. ESTIMATE: 1U guessed from a 1.7 inch height.", source: "https://fullcompass.com/prod/604027-doug-fleenor-design-node16-rackmount-16-port-ethernet-to-dmx-interface-din-rail-mounted-rackmount" }),
+  g({ brand: "Belden", name: "CAT 6 UHD PP 48 1U", ru: 1, watts: 0, kg: 0.86, kind: kind("panel"), note: "48-port preloaded Cat 6 patch panel, 1.9 lb from the listing. Passive, so watts are 0.", source: "https://www.belden.com/products/Panels-Patching-Systems/RJ45-Patch-Panels/Rack-Mount-Panel/CAT-6-UHD-PP-48-1U" }),
+  g({ brand: "Panduit", name: "NKA6XPPG48Y", ru: 1, watts: 0, kg: 1.07, kind: kind("panel"), note: "NetKey Cat 6A 48-port angled patch panel, 2.36 lb from the datasheet. ESTIMATE: 1U guessed from a 1.75 inch height. Passive, so watts are 0.", source: "https://mouser.com/datasheet/2/319/100621430-1663948.pdf" }),
+  g({ brand: "Tripp Lite", name: "N252-048-1U-6A", ru: 1, watts: 0, kg: 1.85, kind: kind("panel"), note: "48-port Cat 6A patch panel with front RJ45 ports. 1.85 kg is the shipping weight. Passive, so watts are 0.", source: "https://assets.tripplite.com/product-pdfs/en/n2520481u6a.pdf" }),
+  g({ brand: "RTS", name: "ODIN 16", ru: 1, watts: 47, kg: 5.2, kind: kind("audio"), note: "OMNEO 16-port digital matrix intercom, 1RU. 47 W maximum at 120 VAC and 5.2 kg from the listing.", source: "https://www.markertek.com/product/rts-odin16nocord/rts-odin16nocord-odin-omneo-16-port-rack-mountable-intercom-digital-matrix" }),
 ];
 
 for (const d of rackGear) {
