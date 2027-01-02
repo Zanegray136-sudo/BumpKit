@@ -79,6 +79,9 @@ const XTI: Port[] = [...run("xlr", "in", "rear", 2, "In"), ...run("xlr", "out", 
 const K44: Port[] = [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")];
 const QDSP: Port[] = [...run("other", "in", "rear", 4, "Analog In"), ...run("ethernet", "io", "rear", 1, "Dante"), ...run("other", "out", "rear", 4, "Out"), ...run("iec", "in", "rear", 1, "Mains")];
 const PORTS: Record<string, Port[]> = {
+  "dbx DriveRack 260": [...run("xlr", "in", "rear", 2, "XLR In"), ...run("xlr", "in", "rear", 1, "RTA Mic In"), ...run("xlr", "out", "rear", 6, "XLR Out")],
+  "Middle Atlantic PDS-1615R": run("other", "out", "rear", 6, "Sequenced Outlet"),
+  "Lowell ACR-1506-LTS": run("other", "out", "rear", 6, "Outlet"),
   "Bosch DCN-CCU2": [...run("jack", "out", "front", 1, "Phones"), ...run("iec", "in", "rear", 1, "AC In"), ...run("other", "io", "rear", 3, "DCN Out"), ...run("fibre", "io", "rear", 2, "Optical Network"), ...run("xlr", "in", "rear", 2, "XLR In"), ...run("other", "in", "rear", 2, "RCA In"), ...run("xlr", "out", "rear", 2, "XLR Out"), ...run("other", "out", "rear", 2, "RCA Out"), ...run("ethernet", "io", "rear", 1, "Network"), ...run("other", "io", "rear", 1, "RS-232")],
   "Sennheiser SL Rack Receiver DW-4": [...run("xlr", "out", "rear", 1, "XLR Out"), ...run("other", "out", "rear", 2, "RCA Out"), ...run("ethernet", "io", "rear", 1, "Network")],
   "Yamaha RIVAGE PM RPio622": [...run("iec", "in", "rear", 2, "AC In"), ...run("other", "in", "rear", 1, "Word Clock In"), ...run("other", "out", "rear", 1, "Word Clock Out"), ...run("ethernet", "io", "rear", 1, "Network")],
@@ -1674,6 +1677,8 @@ export const rackGear: RackDef[] = [
   g({ brand: "Sound Devices", name: "970", ru: 2, watts: 40, kg: 3.4, kind: kind("audio"), note: "Half-rack 2U, 64 Dante, 64 MADI, 8 analog and 8 AES channels, rack audio recorder. ESTIMATE: power guessed, the sell sheet gives only the 10-27 V DC input range. Panel faces not stated, so no ports added.", source: "https://cvp.com/pdf/970_sell_sheet.pdf" }),
   g({ brand: "Bosch", name: "DICENTIS DCNM-PS2", ru: 2, watts: 530, kg: 7.4, kind: kind("audio"), note: "Powering switch for the DICENTIS conference system. 88 mm high is taken as 2U. 530 W is the maker's power figure. Five RJ45 sockets, faces not stated, so no ports added.", source: "https://www.adorama.com/bhdcnmps2.html" }),
   g({ brand: "Bosch", name: "DCN-CCU2", ru: 2, watts: 360, kg: 7.9, kind: kind("audio"), note: "Central control unit for the DCN conference system, 2U 19 in housing. 360 W is the maker's power figure.", source: "https://manualmachine.com/bosch/dcnccu2/6946019-specsheet" }),
+  g({ brand: "Middle Atlantic", name: "PDS-1615R", ru: 1, watts: 0, kg: 3.2, kind: kind("power"), note: "15 A 1U powerstrip with 16 outlets, 10 always on and 6 sequenced on the rear, 9 ft cord, 4.5 in deep. ESTIMATE: weight is the 7 lb shipping weight, so the unit is a little lighter. Only the 6 rear sequenced outlets are listed as connectors because the listing does not place the other 10.", source: "https://www.pcnation.com/legrand-pds-1615r-pna10molt" }),
+  g({ brand: "Lowell", name: "ACR-1506-LTS", ru: 1, watts: 0, kg: 2.5, kind: kind("power"), note: "1U 15 A rackmount power panel, 6 rear outlets switched from a front rocker. ESTIMATE: weight guessed, the listing gives none. The retailer lists it as no longer available.", source: "https://www.adorama.com/lwacr1506lts.html" }),
 ];
 
 for (const d of rackGear) {
