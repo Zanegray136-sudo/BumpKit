@@ -79,6 +79,10 @@ const XTI: Port[] = [...run("xlr", "in", "rear", 2, "In"), ...run("xlr", "out", 
 const K44: Port[] = [...run("hdmi", "in", "rear", 4, "In"), ...run("hdmi", "out", "rear", 4, "Out"), ...run("ethernet", "io", "rear", 1, "LAN")];
 const QDSP: Port[] = [...run("other", "in", "rear", 4, "Analog In"), ...run("ethernet", "io", "rear", 1, "Dante"), ...run("other", "out", "rear", 4, "Out"), ...run("iec", "in", "rear", 1, "Mains")];
 const PORTS: Record<string, Port[]> = {
+  "Lowell SEQR-8": run("other", "out", "rear", 8, "Switch Out"),
+  "Lowell SEQR-4": run("other", "out", "rear", 4, "Switch Out"),
+  "Lowell SEQR-P4": [...run("other", "out", "rear", 2, "RJ45 Out"), ...run("other", "in", "rear", 1, "Trigger In")],
+  "AtlasIED ECS-6RM": [...run("xlr", "out", "front", 1, "Lamp Front"), ...run("xlr", "out", "rear", 1, "Lamp Rear")],
   "Radial LX8": run("xlr", "in", "front", 8, "XLR In"),
   "Kramer VS-44H2": [...run("hdmi", "in", "rear", 4, "HDMI In"), ...run("hdmi", "out", "rear", 4, "HDMI Out"), ...run("ethernet", "io", "rear", 1, "Ethernet"), ...run("usb", "io", "rear", 1, "USB Prog"), ...run("usb", "out", "rear", 1, "USB 5V Charge"), ...run("other", "io", "rear", 1, "RS-232"), ...run("iec", "in", "rear", 1, "Mains")],
   "Luminex GigaCore 10": [...run("ethernet", "io", "front", 4, "EtherCon Front"), ...run("ethernet", "io", "rear", 4, "EtherCon Rear"), ...run("fibre", "io", "front", 2, "Fibre")],
@@ -1623,6 +1627,11 @@ export const rackGear: RackDef[] = [
   g({ brand: "Mutec", name: "MC-3+ USB", ru: 1, half: true, watts: 10, kg: 1.35, kind: kind("audio"), note: "Half-width (9.5 in) smart clock and USB audio interface, 1.35 kg, 196 x 42 x 156 mm, 1U rackmount kit available. ESTIMATE: power guessed, the listing gives none. Connectors not added because the listing gives no counts or faces.", source: "https://www.thomannmusic.com/mutec_mc_3_smart_clock_usb_black.htm" }),
   g({ brand: "Telos", name: "AES/EBU xNode", ru: 1, half: true, watts: 14, kg: 1.5, kind: kind("audio"), note: "Half-rack AES/EBU Livewire xNode, 14 W from auto-ranging 95 to 240 V AC or PoE. Four AES/EBU inputs, four outputs and dual Ethernet. ESTIMATE: weight guessed, the page lists none. Connectors not added because the page does not give faces.", source: "https://telosalliance.com/legacy/telos-alliance-aesebu-xnode" }),
   g({ brand: "Audio-Technica", name: "ATW-DA49a", ru: 1, watts: 12, kg: 1.5, kind: kind("audio"), note: "UHF antenna distribution, 2 BNC antenna inputs to 8 BNC outputs plus 2 cascade outputs, 1U with the attachable rack kit. Weight 1.5 kg from the manual. ESTIMATE: power guessed from the 12 V 1 A adapter rating, the manual gives no consumption.", source: "https://docs.audio-technica.com/eu/ATW-DA49a_UM_232417190_V1_EN_web_190702.pdf" }),
+  g({ brand: "Allen & Heath", name: "DX32", ru: 4, watts: 300, kg: 10.5, kind: kind("audio"), note: "Modular 4-slot DX expander, 433 x 290 x 177 mm, 10.5 kg. 4U is converted from the 177 mm height. 300 W is the maximum with the V1 power supply (250 W with V2). Two EtherCon DX ports.", source: "https://www.allen-heath.com/content/uploads/2023/06/DX32-Datasheet-2.pdf" }),
+  g({ brand: "Lowell", name: "SEQR-8", ru: 1, watts: 0, kg: 5.44, kind: kind("power"), note: "1U 8-channel power sequencer that switches remote power controls (no outlets of its own), 12 lb listed. Sequencer so 0 W; the listed supply draw is 500 mA max at 100-240 V.", source: "https://manualmachine.com/lowell/seqr8/7208380-specifications" }),
+  g({ brand: "Lowell", name: "SEQR-4", ru: 1, watts: 0, kg: 4, kind: kind("power"), note: "1U 4-channel power sequencer with rocker switch, 19 x 9 x 1.75 in. ESTIMATE: weight guessed, none listed. Sequencer so 0 W; supply is 500 mA max at 100-240 V.", source: "https://www.adorama.com/lwseqr4.html" }),
+  g({ brand: "Lowell", name: "SEQR-P4", ru: 1, watts: 0, kg: 4.08, kind: kind("power"), note: "1U power sequencer that drives remote power controls over two RJ45 jacks, 9 lb listed. Sequencer so 0 W; supply is 24 VDC 500 mA.", source: "https://fullcompass.com/common/files/62832-SEQRP4SpecSheet.pdf" }),
+  g({ brand: "AtlasIED", name: "ECS-6RM", ru: 1, watts: 0.8, kg: 3, kind: kind("power"), note: "1RU power sequencer, 19 x 10.5 x 1.75 in, 0.8 W listed power consumption. ESTIMATE: weight guessed, none listed.", source: "https://manualmachine.com/atlasied/ecs6rm/7216729-datasheet" }),
 ];
 
 for (const d of rackGear) {
